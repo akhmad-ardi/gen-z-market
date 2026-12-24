@@ -1,0 +1,19 @@
+{{--
+  Top-level app navigation. Add an entry here for every new area of your
+  app, and it shows up in the navigation bar with its active state handled.
+--}}
+@let(nav = [{ label: 'Dashboard', route: 'dashboard', icon: 'lucide:house' }])
+@let(pageTitle = $props.get('title'))
+<!DOCTYPE html>
+<html lang="id-ID">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ pageTitle ? `${pageTitle} - AdonisJS` : 'AdonisJS — Starter Kit' }}</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('dumper')
+  </head>
+  <body>
+    {{{ await $slots.main() }}}
+  </body>
+</html>
