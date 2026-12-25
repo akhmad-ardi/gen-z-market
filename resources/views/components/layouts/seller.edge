@@ -1,0 +1,166 @@
+@let(pageTitle = $props.get('title'))
+@let(currentPath = typeof request !== 'undefined' ? request.url() : '/seller/dashboard')
+
+@let(authUser = typeof auth !== 'undefined' && auth.isAuthenticated ? auth.user : null)
+@let(resolvedStoreName = $props.get('storeName') ?? authUser?.store?.name ?? 'Toko Saya')
+@let(resolvedStoreCity = $props.get('storeCity') ?? authUser?.store?.city ?? 'Panel Penjual')
+@let(pendingOrdersCount = Number($props.get('pendingOrdersCount') ?? 0) || 0)
+
+@let(activeNav = $props.get('activeNav') ?? (
+  currentPath.startsWith('/seller/products')
+    ? 'products'
+    : currentPath.startsWith('/seller/orders')
+      ? 'orders'
+      : currentPath.startsWith('/seller/store')
+        ? 'store'
+        : 'dashboard'
+))
+
+@let(navItems = [
+  { key: 'dashboard', label: 'Ringkasan', href: '/seller/dashboard', icon: 'lucide:layout-dashboard' },
+  { key: 'products', label: 'Produk Toko', href: '/seller/products', icon: 'lucide:package' },
+  { key: 'orders', label: 'Pesanan Masuk', href: '/seller/orders', icon: 'lucide:shopping-bag', badge: pendingOrdersCount },
+  { key: 'store', label: 'Profil Toko', href: '/seller/store', icon: 'lucide:store' },
+])
+
+@let(notification = typeof flashMessages !== 'undefined' ? flashMessages.get('notification') : null)
+@let(notifStyles = {
+  success: 'bg-status-success-bg text-status-success-text border-status-success-text/20',
+  error: 'bg-status-danger-bg text-status-danger-text border-status-danger-text/20',
+  warning: 'bg-status-warning-bg text-status-warning-text border-status-warning-text/20',
+  info: 'bg-status-info-bg text-status-info-text border-status-info-text/20',
+})
+
+@layouts.app({ title: pageTitle ? `${pageTitle} · Panel Toko` : 'Panel Toko', bodyClass: 'min-h-screen bg-surface-canvas text-text-primary' })
+  <a
+    href="#main-content"
+    class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface-seller-sidebar focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-text-inverse"
+  >
+    Lewati ke konten utama
+  </a>
+
+  <div
+    x-data="{ sidebarOpen: false }"
+    @keydown.escape.window="sidebarOpen = false"
+    class="min-h-screen"
+  >
+    <header class="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-surface-seller-active bg-surface-seller-sidebar px-4 text-text-inverse lg:hidden">
+      <div class="flex items-center gap-3 min-w-0">
+        <button
+          type="button"
+          @click="sidebarOpen = !sidebarOpen"
+          :aria-expanded="sidebarOpen"
+          aria-controls="seller-sidebar"
+          aria-label="Buka menu panel toko"
+          class="inline-flex items-center justify-center rounded-md p-1.5 text-text-inverse-muted transition-colors hover:bg-surface-seller-active hover:text-text-inverse focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-inverse cursor-pointer"
+        >
+          @svg('lucide:menu', { width: 20, height: 20, 'stroke-width': 1.75, 'aria-hidden': 'true' })
+        </button>
+        <span class="truncate text-sm font-bold tracking-tight">GenZMarket · Panel Toko</span>
+      </div>
+
+      <span class="max-w-[140px] truncate rounded-sm bg-surface-seller-active px-2.5 py-1 text-xs font-medium text-text-inverse">
+        {{ resolvedStoreName }}
+      </span>
+    </header>
+
+    <div
+      x-show="sidebarOpen"
+      x-cloak
+      @click="sidebarOpen = false"
+      aria-hidden="true"
+      class="fixed inset-0 z-40 bg-black/50 lg:hidden"
+    ></div>
+
+    <aside
+      id="seller-sidebar"
+      aria-label="Sidebar panel toko"
+      :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+      class="fixed inset-y-0 left-0 z-50 flex w-[248px] shrink-0 -translate-x-full flex-col bg-surface-seller-sidebar text-text-inverse transition-transform duration-200 lg:translate-x-0"
+    >
+      <div class="flex items-center justify-between border-b border-surface-seller-active px-5 py-4">
+        <div>
+          <a
+            href="/seller/dashboard"
+            class="block text-base font-bold tracking-tight text-text-inverse focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-inverse rounded-sm"
+          >
+            GenZMarket
+          </a>
+          <p class="text-xs text-text-inverse-muted">Panel Toko</p>
+        </div>
+
+        <button
+          type="button"
+          @click="sidebarOpen = false"
+          aria-label="Tutup menu panel toko"
+          class="inline-flex items-center justify-center rounded-md p-1.5 text-text-inverse-muted hover:bg-surface-seller-active hover:text-text-inverse focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-inverse lg:hidden cursor-pointer"
+        >
+          @svg('lucide:x', { width: 18, height: 18, 'stroke-width': 1.75, 'aria-hidden': 'true' })
+        </button>
+      </div>
+
+      <div class="px-4 pt-4">
+        <div class="rounded-md bg-surface-seller-active p-3">
+          <p class="truncate text-sm font-semibold text-text-inverse">{{ resolvedStoreName }}</p>
+          <p class="mt-0.5 truncate text-xs text-text-inverse-muted">{{ resolvedStoreCity }}</p>
+        </div>
+      </div>
+
+      <nav aria-label="Navigasi panel toko" class="mt-4 flex-1 space-y-1 px-4">
+        @each(item in navItems)
+          @let(isActive = activeNav === item.key)
+          <a
+            href="{{ item.href }}"
+            @if(isActive)
+              aria-current="page"
+            @end
+            class="flex items-center justify-between gap-2.5 rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-inverse {{ isActive ? 'bg-brand-primary font-semibold text-text-inverse' : 'font-medium text-text-inverse-muted hover:bg-surface-seller-active hover:text-text-inverse' }}"
+          >
+            <span class="flex items-center gap-2.5 min-w-0">
+              @svg(item.icon, { width: 16, height: 16, 'stroke-width': 1.75, 'aria-hidden': 'true', class: 'shrink-0' })
+              <span class="truncate">{{ item.label }}</span>
+            </span>
+
+            @if(item.badge && item.badge > 0)
+              <span class="rounded-sm bg-status-warning-bg px-1.5 py-0.5 text-[11px] font-bold leading-none text-status-warning-text tabular-nums">
+                {{ item.badge }}
+              </span>
+            @end
+          </a>
+        @end
+      </nav>
+
+      <div class="mt-auto border-t border-surface-seller-active p-4">
+        <form method="POST" action="/logout">
+          @if(typeof csrfField === 'function')
+            {{ csrfField() }}
+          @end
+          <button
+            type="submit"
+            class="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-text-inverse-muted transition-colors hover:bg-surface-seller-active hover:text-text-inverse focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-inverse cursor-pointer"
+          >
+            @svg('lucide:log-out', { width: 16, height: 16, 'stroke-width': 1.75, 'aria-hidden': 'true' })
+            <span>Keluar Akun</span>
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <div class="flex min-h-screen flex-col lg:pl-[248px]">
+      @if(notification && notification.message)
+        <div class="px-4 pt-4 sm:px-6 lg:px-8">
+          <div
+            role="alert"
+            class="rounded-md border px-4 py-3 text-sm font-medium {{ notifStyles[notification.type] ?? notifStyles.info }}"
+          >
+            {{ notification.message }}
+          </div>
+        </div>
+      @end
+
+      <main id="main-content" class="flex-1 p-4 sm:p-6 lg:p-8">
+        {{{ await $slots.main() }}}
+      </main>
+    </div>
+  </div>
+@end

@@ -1,0 +1,55 @@
+@let(status = $props.get('status'))
+@let(customLabel = $props.get('label'))
+
+@let(statusMap = {
+  pending_payment: {
+    label: 'Menunggu Pembayaran',
+    classes: 'bg-status-warning-bg text-status-warning-text',
+  },
+  processing: {
+    label: 'Diproses Penjual',
+    classes: 'bg-surface-subtle text-text-primary',
+  },
+  shipped: {
+    label: 'Dikirim',
+    classes: 'bg-status-info-bg text-status-info-text',
+  },
+  completed: {
+    label: 'Selesai',
+    classes: 'bg-status-success-bg text-status-success-text',
+  },
+  cancelled: {
+    label: 'Dibatalkan',
+    classes: 'bg-status-danger-bg text-status-danger-text',
+  },
+})
+
+@let(config = statusMap[status] ?? {
+  label: status ? String(status) : '-',
+  classes: 'bg-surface-subtle text-text-secondary',
+})
+
+@let(resolvedLabel = customLabel ?? config.label)
+
+@let(badgeClass = [
+  'inline-flex items-center rounded-sm px-2.5 py-1 text-xs font-semibold leading-none whitespace-nowrap',
+  config.classes,
+].join(' '))
+
+@let(attrs = $props
+  .except(['status', 'label'])
+  .merge({
+    // Array avoids edge.js@6.5.1 merge() bug when both defaults and caller pass string class
+    class: [badgeClass],
+  })
+  .toAttrs())
+
+@let(slotContent = $slots.main ? (await $slots.main()).trim() : '')
+
+<span {{ attrs }}>
+  @if(slotContent)
+    {{{ slotContent }}}
+  @else
+    {{ resolvedLabel }}
+  @end
+</span>

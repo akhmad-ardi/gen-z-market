@@ -1,0 +1,56 @@
+@let(variant = $props.get('variant') ?? 'primary')
+@let(size = $props.get('size') ?? 'md')
+@let(type = $props.get('type') ?? 'button')
+@let(fullWidth = Boolean($props.get('fullWidth')))
+@let(loading = Boolean($props.get('loading')))
+@let(isDisabled = Boolean($props.get('disabled')) || variant === 'disabled' || loading)
+
+@let(variantClasses = {
+  primary: 'bg-brand-primary text-text-inverse hover:bg-brand-hover active:opacity-95 focus-visible:outline-brand-primary',
+  seller: 'bg-surface-seller-sidebar text-text-inverse hover:bg-surface-seller-active active:opacity-95 focus-visible:outline-surface-seller-sidebar',
+  secondary: 'bg-surface-card text-text-primary border border-border-strong hover:bg-surface-subtle active:bg-border-default/60 focus-visible:outline-brand-primary',
+  destructive: 'bg-status-danger-bg text-status-danger-text border border-status-danger-text hover:opacity-90 active:opacity-85 focus-visible:outline-status-danger-text',
+  disabled: 'bg-surface-subtle text-text-muted border border-border-default cursor-not-allowed focus-visible:outline-border-strong',
+})
+
+@let(sizeClasses = {
+  md: 'px-4 py-2.5',
+  sm: 'px-3 py-1.5',
+})
+
+@let(resolvedVariant = isDisabled ? 'disabled' : (variantClasses[variant] ? variant : 'primary'))
+@let(resolvedSize = sizeClasses[size] ? size : 'md')
+
+@let(buttonClass = [
+  'inline-flex items-center justify-center gap-2 rounded-md text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2',
+  isDisabled ? 'cursor-not-allowed' : 'cursor-pointer',
+  sizeClasses[resolvedSize],
+  variantClasses[resolvedVariant],
+  fullWidth ? 'w-full' : '',
+].filter(Boolean).join(' '))
+
+@let(attrs = $props
+  .except(['variant', 'size', 'fullWidth', 'loading', 'disabled', 'type'])
+  .merge({
+    type,
+    // Array avoids edge.js@6.5.1 merge() bug when both defaults and caller pass string class
+    class: [buttonClass],
+    ...(isDisabled ? { disabled: true, 'aria-disabled': 'true' } : {}),
+    ...(loading ? { 'aria-busy': 'true' } : {}),
+  })
+  .toAttrs())
+
+<button {{ attrs }}>
+  @if(loading)
+    <svg
+      class="size-4 shrink-0 animate-spin"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" />
+      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z" />
+    </svg>
+  @end
+  {{{ await $slots.main() }}}
+</button>

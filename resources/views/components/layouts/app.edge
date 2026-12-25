@@ -1,19 +1,24 @@
-{{--
-  Top-level app navigation. Add an entry here for every new area of your
-  app, and it shows up in the navigation bar with its active state handled.
---}}
-@let(nav = [{ label: 'Dashboard', route: 'dashboard', icon: 'lucide:house' }])
 @let(pageTitle = $props.get('title'))
+@let(bodyClass = $props.get('bodyClass') ?? 'min-h-screen bg-surface-canvas text-text-primary')
 <!DOCTYPE html>
 <html lang="id-ID">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{{ pageTitle ? `${pageTitle} - AdonisJS` : 'AdonisJS — Starter Kit' }}</title>
+    <title>{{ pageTitle ? `${pageTitle} — GenZMarket` : 'GenZMarket' }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @if($slots.head)
+      {{{ await $slots.head() }}}
+    @end
     @stack('dumper')
   </head>
-  <body>
+  <body class="{{ bodyClass }}">
     {{{ await $slots.main() }}}
   </body>
 </html>

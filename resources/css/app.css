@@ -1,2 +1,56 @@
 @import "tailwindcss";
 @source "../views";
+
+@theme {
+  /* Typography */
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Surface & Borders */
+  --color-surface-canvas: #fafaf9;
+  --color-surface-card: #ffffff;
+  --color-surface-subtle: #f5f5f4;
+  --color-surface-seller-sidebar: #1e293b;
+  --color-surface-seller-active: #334155;
+  --color-border-default: #e7e5e4;
+  --color-border-strong: #d6d3d1;
+
+  /* Text */
+  --color-text-primary: #1c1917;
+  --color-text-secondary: #57534e;
+  --color-text-muted: #78716c;
+  --color-text-inverse: #ffffff;
+  --color-text-inverse-muted: #cbd5e1;
+
+  /* Brand (Buyer) */
+  --color-brand-primary: #14532d;
+  --color-brand-hover: #166534;
+  --color-brand-soft: #dcfce7;
+
+  /* Semantic Status */
+  --color-status-warning-bg: #fef3c7;
+  --color-status-warning-text: #b45309;
+  --color-status-info-bg: #dbeafe;
+  --color-status-info-text: #1d4ed8;
+  --color-status-success-bg: #dcfce7;
+  --color-status-success-text: #15803d;
+  --color-status-danger-bg: #fee2e2;
+  --color-status-danger-text: #b91c1c;
+
+  /* Radius */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}
+
+@layer base {
+  [x-cloak] {
+    display: none !important;
+  }
+
+  body {
+    background-color: var(--color-surface-canvas);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
