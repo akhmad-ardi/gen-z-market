@@ -14,3 +14,13 @@ import limiter from '@adonisjs/limiter/services/main'
 export const throttle = limiter.define('global', () => {
   return limiter.allowRequests(10).every('1 minute')
 })
+
+export const authThrottle = limiter.define('auth', (ctx) => {
+  return limiter
+    .allowRequests(10)
+    .every('1 minute')
+    .usingKey(`auth_ip_${ctx.request.ip()}`)
+    .limitExceeded((error) => {
+      error.setMessage('Terlalu banyak percobaan. Coba lagi dalam 60 detik.')
+    })
+})
