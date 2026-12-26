@@ -13,6 +13,7 @@ export type ScannedRoutes = {
     'auth.register.seller.show': { paramsTuple?: []; params?: {} }
     'auth.register.seller': { paramsTuple?: []; params?: {} }
     'auth.logout': { paramsTuple?: []; params?: {} }
+    'cart.index': { paramsTuple?: []; params?: {} }
     'seller.dashboard': { paramsTuple?: []; params?: {} }
   }
   GET: {
@@ -21,6 +22,7 @@ export type ScannedRoutes = {
     'auth.login.show': { paramsTuple?: []; params?: {} }
     'auth.register.buyer.show': { paramsTuple?: []; params?: {} }
     'auth.register.seller.show': { paramsTuple?: []; params?: {} }
+    'cart.index': { paramsTuple?: []; params?: {} }
     'seller.dashboard': { paramsTuple?: []; params?: {} }
   }
   HEAD: {
@@ -29,6 +31,7 @@ export type ScannedRoutes = {
     'auth.login.show': { paramsTuple?: []; params?: {} }
     'auth.register.buyer.show': { paramsTuple?: []; params?: {} }
     'auth.register.seller.show': { paramsTuple?: []; params?: {} }
+    'cart.index': { paramsTuple?: []; params?: {} }
     'seller.dashboard': { paramsTuple?: []; params?: {} }
   }
   POST: {

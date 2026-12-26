@@ -1,0 +1,77 @@
+@if(currentRole === 'seller')
+  @layouts.seller({
+    title: 'Akses Ditolak',
+    storeName: store?.name ?? 'Toko Saya',
+    storeCity: store?.city ?? 'Panel Penjual',
+  })
+    <div class="py-8 sm:py-12">
+      <section class="w-full max-w-[660px] rounded-lg border border-status-danger-text bg-surface-card p-6 sm:p-9 space-y-4">
+        <span class="inline-flex rounded-sm bg-status-danger-bg px-2.5 py-1 text-[11px] font-bold tracking-wide text-status-danger-text">
+          HTTP 403 · AKSES DITOLAK
+        </span>
+
+        <h1 class="text-2xl font-bold leading-[1.35] text-text-primary">
+          {{ heading ?? 'Halaman ini khusus untuk akun Pembeli' }}
+        </h1>
+
+        <p class="text-sm leading-[1.5] text-text-secondary break-words">
+          Anda sedang masuk sebagai Penjual ({{ userEmail }}) dan mencoba membuka
+          <span class="font-medium text-text-primary">{{ requestedPath }}</span>.
+          Di GenZMarket, peran akun dipisahkan secara permanen.
+        </p>
+
+        <div class="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
+          <a
+            href="/seller/dashboard"
+            class="inline-flex items-center justify-center rounded-md bg-surface-seller-sidebar px-4 py-2.5 text-sm font-semibold text-text-inverse transition-colors hover:bg-surface-seller-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-surface-seller-sidebar"
+          >
+            Kembali ke Dashboard Toko
+          </a>
+
+          <form method="POST" action="/logout">
+            {{ csrfField() }}
+            @component('components/ui/button', { variant: 'secondary', type: 'submit', fullWidth: true })
+              Keluar &amp; Masuk Akun Pembeli
+            @end
+          </form>
+        </div>
+      </section>
+    </div>
+  @end
+@else
+  @layouts.buyer({ title: 'Akses Ditolak' })
+    <div class="py-8 sm:py-14 lg:px-8">
+      <section class="w-full max-w-[660px] rounded-lg border border-status-danger-text bg-surface-card p-6 sm:p-9 space-y-4">
+        <span class="inline-flex rounded-sm bg-status-danger-bg px-2.5 py-1 text-[11px] font-bold tracking-wide text-status-danger-text">
+          HTTP 403 · AKSES DITOLAK
+        </span>
+
+        <h1 class="text-2xl font-bold leading-[1.35] text-text-primary">
+          {{ heading ?? 'Halaman ini khusus untuk akun Penjual' }}
+        </h1>
+
+        <p class="text-sm leading-[1.5] text-text-secondary break-words">
+          Anda sedang masuk sebagai Pembeli ({{ userEmail }}) dan mencoba membuka
+          <span class="font-medium text-text-primary">{{ requestedPath }}</span>.
+          Di GenZMarket, peran akun dipisahkan secara permanen.
+        </p>
+
+        <div class="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
+          <a
+            href="/"
+            class="inline-flex items-center justify-center rounded-md bg-brand-primary px-4 py-2.5 text-sm font-semibold text-text-inverse transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+          >
+            Kembali ke Katalog Produk
+          </a>
+
+          <form method="POST" action="/logout">
+            {{ csrfField() }}
+            @component('components/ui/button', { variant: 'secondary', type: 'submit', fullWidth: true })
+              Keluar &amp; Masuk Akun Penjual
+            @end
+          </form>
+        </div>
+      </section>
+    </div>
+  @end
+@end
