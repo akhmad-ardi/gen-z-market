@@ -1,0 +1,31 @@
+@layouts.seller({
+  title: 'Ringkasan Toko',
+  activeNav: 'dashboard',
+  storeName: store?.name ?? 'Toko Saya',
+  storeCity: store?.city ?? 'Panel Penjual',
+})
+  <div class="space-y-6">
+    <div>
+      <h1 class="text-[26px] font-bold leading-[1.3] tracking-tight text-text-primary">
+        Ringkasan Toko
+      </h1>
+      <p class="mt-1 text-sm text-text-secondary">
+        Selamat datang di panel operasional toko Anda di GenZMarket.
+      </p>
+    </div>
+
+    <div class="rounded-lg border border-border-default bg-surface-card p-6 space-y-2">
+      <p class="text-sm font-semibold text-text-primary">
+        {{ store?.name ?? 'Toko Belum Dikonfigurasi' }}
+      </p>
+      @if(store?.city)
+        <p class="text-xs text-text-secondary">
+          Kota Asal Pengiriman: {{ store.city }}
+        </p>
+      @end
+      <p class="text-xs text-text-muted">
+        Metrik lengkap dan manajemen produk akan tersedia pada Sprint 2.
+      </p>
+    </div>
+  </div>
+@end
