@@ -15,6 +15,13 @@ export type ScannedRoutes = {
     'auth.logout': { paramsTuple?: []; params?: {} }
     'cart.index': { paramsTuple?: []; params?: {} }
     'seller.dashboard': { paramsTuple?: []; params?: {} }
+    'seller.products.index': { paramsTuple?: []; params?: {} }
+    'seller.products.create': { paramsTuple?: []; params?: {} }
+    'seller.products.store': { paramsTuple?: []; params?: {} }
+    'seller.products.edit': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'seller.products.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'seller.products.toggle': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'seller.products.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   GET: {
     'drive.fs.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
@@ -24,6 +31,9 @@ export type ScannedRoutes = {
     'auth.register.seller.show': { paramsTuple?: []; params?: {} }
     'cart.index': { paramsTuple?: []; params?: {} }
     'seller.dashboard': { paramsTuple?: []; params?: {} }
+    'seller.products.index': { paramsTuple?: []; params?: {} }
+    'seller.products.create': { paramsTuple?: []; params?: {} }
+    'seller.products.edit': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   HEAD: {
     'drive.fs.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
@@ -33,12 +43,23 @@ export type ScannedRoutes = {
     'auth.register.seller.show': { paramsTuple?: []; params?: {} }
     'cart.index': { paramsTuple?: []; params?: {} }
     'seller.dashboard': { paramsTuple?: []; params?: {} }
+    'seller.products.index': { paramsTuple?: []; params?: {} }
+    'seller.products.create': { paramsTuple?: []; params?: {} }
+    'seller.products.edit': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   POST: {
     'auth.login': { paramsTuple?: []; params?: {} }
     'auth.register.buyer': { paramsTuple?: []; params?: {} }
     'auth.register.seller': { paramsTuple?: []; params?: {} }
     'auth.logout': { paramsTuple?: []; params?: {} }
+    'seller.products.store': { paramsTuple?: []; params?: {} }
+  }
+  PATCH: {
+    'seller.products.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'seller.products.toggle': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+  }
+  DELETE: {
+    'seller.products.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
 }
 declare module '@adonisjs/core/types/http' {
