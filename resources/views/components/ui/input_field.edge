@@ -1,0 +1,90 @@
+@let(name = $props.get('name'))
+@let(inputId = $props.get('id') ?? name)
+@let(label = $props.get('label'))
+@let(type = $props.get('type') ?? 'text')
+@let(helper = $props.get('helper'))
+@let(required = Boolean($props.get('required')))
+@let(disabled = Boolean($props.get('disabled')))
+@let(wrapperClass = $props.get('wrapperClass') ?? '')
+
+@let(explicitError = $props.get('error'))
+@let(flashError = name && typeof flashMessages !== 'undefined'
+  ? (flashMessages.get('inputErrorsBag', {})?.[name]
+    ?? flashMessages.get(`inputErrorsBag.${name}`)
+    ?? flashMessages.get(`errors.${name}`))
+  : null)
+@let(rawError = explicitError ?? flashError)
+@let(errorMessage = Array.isArray(rawError) ? rawError[0] : rawError)
+@let(hasError = Boolean(errorMessage))
+
+@let(explicitValue = $props.get('value'))
+@let(oldValue = type !== 'password' && name && typeof old === 'function' ? old(name) : null)
+@let(resolvedValue = explicitValue != null ? explicitValue : oldValue)
+
+@let(errorId = inputId && hasError ? `${inputId}-error` : null)
+@let(helperId = inputId && helper ? `${inputId}-helper` : null)
+@let(describedBy = [errorId, helperId].filter(Boolean).join(' ') || null)
+
+@let(inputClass = [
+  'w-full rounded-md border bg-surface-card px-3 py-2 text-sm placeholder:text-text-muted transition-colors focus:outline-none disabled:bg-surface-subtle disabled:text-text-muted disabled:border-border-default disabled:cursor-not-allowed',
+  hasError
+    ? 'border-status-danger-text text-status-danger-text focus:border-status-danger-text focus:ring-1 focus:ring-status-danger-text'
+    : 'border-border-strong text-text-primary focus:border-brand-primary focus:ring-1 focus:ring-brand-primary',
+].join(' '))
+
+@let(inputAttrs = $props
+  .except(['name', 'id', 'label', 'type', 'value', 'helper', 'error', 'required', 'disabled', 'wrapperClass'])
+  .merge({
+    ...(inputId ? { id: inputId } : {}),
+    ...(name ? { name } : {}),
+    type,
+    ...(resolvedValue != null ? { value: resolvedValue } : {}),
+    ...(required ? { required: true } : {}),
+    ...(disabled ? { disabled: true } : {}),
+    ...(hasError ? { 'aria-invalid': 'true' } : {}),
+    ...(describedBy ? { 'aria-describedby': describedBy } : {}),
+    // Array avoids edge.js@6.5.1 merge() bug when both defaults and caller pass string class
+    class: [inputClass],
+  })
+  .toAttrs())
+
+<div class="space-y-1.5 {{ wrapperClass }}">
+  @if(label)
+    <label
+      @if(inputId)
+        for="{{ inputId }}"
+      @end
+      class="block text-xs font-medium text-text-primary"
+    >
+      {{ label }}
+      @if(required)
+        <span class="ml-0.5 text-status-danger-text" aria-hidden="true">*</span>
+      @end
+    </label>
+  @end
+
+  <input {{ inputAttrs }} />
+
+  @if(hasError)
+    <p
+      @if(errorId)
+        id="{{ errorId }}"
+      @end
+      role="alert"
+      class="text-xs text-status-danger-text"
+    >
+      {{ errorMessage }}
+    </p>
+  @end
+
+  @if(helper)
+    <p
+      @if(helperId)
+        id="{{ helperId }}"
+      @end
+      class="text-xs text-text-muted"
+    >
+      {{ helper }}
+    </p>
+  @end
+</div>
