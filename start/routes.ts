@@ -12,6 +12,7 @@ import { authThrottle } from '#start/limiter'
 import router from '@adonisjs/core/services/router'
 
 const AuthController = () => import('#controllers/auth_controller')
+const SellerProductsController = () => import('#controllers/seller/products_controller')
 
 router.on('/').render('pages/home').as('home')
 
@@ -50,12 +51,34 @@ router
 
     // shortcut: placeholder route until T2.5 replaces with full dashboard
     router
-      .get('/seller/dashboard', async ({ auth, view }) => {
-        const user = auth.getUserOrFail()
-        await user.load('store')
-        return view.render('pages/seller/dashboard', { store: user.store })
+      .group(() => {
+        router
+          .get('/dashboard', async ({ auth, view }) => {
+            const user = auth.getUserOrFail()
+            await user.load('store')
+            return view.render('pages/seller/dashboard', { store: user.store })
+          })
+          .as('seller.dashboard')
+
+        router.get('/products', [SellerProductsController, 'index']).as('seller.products.index')
+        router
+          .get('/products/create', [SellerProductsController, 'create'])
+          .as('seller.products.create')
+        router.post('/products', [SellerProductsController, 'store']).as('seller.products.store')
+        router
+          .get('/products/:id/edit', [SellerProductsController, 'edit'])
+          .as('seller.products.edit')
+        router
+          .patch('/products/:id', [SellerProductsController, 'update'])
+          .as('seller.products.update')
+        router
+          .patch('/products/:id/toggle', [SellerProductsController, 'toggleStatus'])
+          .as('seller.products.toggle')
+        router
+          .delete('/products/:id', [SellerProductsController, 'destroy'])
+          .as('seller.products.destroy')
       })
+      .prefix('/seller')
       .use(middleware.role({ role: 'seller' }))
-      .as('seller.dashboard')
   })
   .use(middleware.auth())

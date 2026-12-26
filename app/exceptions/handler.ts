@@ -38,7 +38,10 @@ export default class HttpExceptionHandler extends ExceptionHandler {
     if (error instanceof bouncerErrors.E_AUTHORIZATION_FAILURE) {
       const user = ctx.auth.user
       const status = error.status || 403
-      const message = error.message || 'Anda tidak memiliki izin untuk mengakses sumber daya ini.'
+      const message =
+        error.response.message ||
+        error.message ||
+        'Anda tidak memiliki izin untuk mengakses sumber daya ini.'
 
       ctx.logger.warn(
         {

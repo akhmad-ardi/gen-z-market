@@ -1,0 +1,249 @@
+@let(formAction = isEdit ? `/seller/products/${product.id}?_method=PATCH` : '/seller/products')
+@let(pageHeading = isEdit ? 'Edit Produk' : 'Tambah Produk Baru')
+@let(submitLabel = isEdit ? 'Simpan Perubahan' : 'Simpan & Publikasikan')
+
+@let(rawCategoryError = typeof flashMessages !== 'undefined'
+  ? (flashMessages.get('inputErrorsBag', {})?.category_id
+    ?? flashMessages.get('inputErrorsBag.category_id')
+    ?? flashMessages.get('errors.category_id'))
+  : null)
+@let(categoryError = Array.isArray(rawCategoryError) ? rawCategoryError[0] : rawCategoryError)
+
+@let(rawDescError = typeof flashMessages !== 'undefined'
+  ? (flashMessages.get('inputErrorsBag', {})?.description
+    ?? flashMessages.get('inputErrorsBag.description')
+    ?? flashMessages.get('errors.description'))
+  : null)
+@let(descError = Array.isArray(rawDescError) ? rawDescError[0] : rawDescError)
+
+@let(rawImageError = typeof flashMessages !== 'undefined'
+  ? (flashMessages.get('inputErrorsBag', {})?.image
+    ?? flashMessages.get('inputErrorsBag.image')
+    ?? flashMessages.get('errors.image'))
+  : null)
+@let(imageError = Array.isArray(rawImageError) ? rawImageError[0] : rawImageError)
+
+@let(rawStatusError = typeof flashMessages !== 'undefined'
+  ? (flashMessages.get('inputErrorsBag', {})?.status
+    ?? flashMessages.get('inputErrorsBag.status')
+    ?? flashMessages.get('errors.status'))
+  : null)
+@let(statusError = Array.isArray(rawStatusError) ? rawStatusError[0] : rawStatusError)
+
+@let(selectedCategoryId = String(old('category_id') ?? product?.categoryId ?? ''))
+@let(selectedStatus = String(old('status') ?? product?.status ?? 'active'))
+@let(nameValue = old('name') ?? product?.name ?? '')
+@let(priceValue = old('price') ?? product?.price ?? '')
+@let(stockValue = old('stock') ?? product?.stock ?? '')
+@let(descriptionValue = old('description') ?? product?.description ?? '')
+
+@layouts.seller({
+  title: pageHeading,
+  activeNav: 'products',
+  storeName: store?.name ?? 'Toko Saya',
+  storeCity: store?.city ?? 'Panel Penjual',
+})
+  <div class="space-y-5">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-text-muted">
+      <a href="/seller/products" class="hover:text-text-primary hover:underline">
+        Produk Toko
+      </a>
+      <span aria-hidden="true">/</span>
+      <span class="text-text-secondary">{{ pageHeading }}</span>
+    </nav>
+
+    <h1 class="text-2xl font-bold leading-tight tracking-tight text-text-primary">
+      {{ pageHeading }}
+    </h1>
+
+    <form
+      method="POST"
+      action="{{ formAction }}"
+      enctype="multipart/form-data"
+      class="w-full max-w-[740px] space-y-4 rounded-lg border border-border-default bg-surface-card p-5 sm:p-7"
+      x-data="{
+        previewUrl: {{ imageUrl ? JSON.stringify(imageUrl) : 'null' }},
+        fileName: '',
+        onFileChange(event) {
+          const file = event.target.files?.[0];
+          if (!file) return;
+          this.fileName = file.name;
+          if (this.previewUrl && this.previewUrl.startsWith('blob:')) {
+            URL.revokeObjectURL(this.previewUrl);
+          }
+          this.previewUrl = URL.createObjectURL(file);
+        }
+      }"
+    >
+      {{ csrfField() }}
+
+      <div class="space-y-1.5">
+        <label
+          for="product-image"
+          class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-md border border-dashed {{ imageError ? 'border-status-danger-text bg-status-danger-bg/30' : 'border-border-strong bg-surface-subtle hover:border-brand-primary' }} px-5 py-6 text-center transition-colors focus-within:ring-2 focus-within:ring-brand-primary"
+        >
+          <template x-if="previewUrl">
+            <img
+              :src="previewUrl"
+              alt="Pratinjau foto produk"
+              class="mb-1 h-28 w-28 rounded-md border border-border-default object-cover"
+            />
+          </template>
+
+          <span class="text-sm font-semibold text-brand-primary">
+            {{ isEdit ? 'Ganti Foto Produk' : 'Unggah Foto Produk' }}
+          </span>
+          <span class="text-xs text-text-muted">
+            JPG, PNG, atau WebP · Maks 2 MB
+          </span>
+          <span
+            x-show="fileName"
+            x-cloak
+            x-text="fileName"
+            class="text-xs font-medium text-text-primary"
+          ></span>
+
+          <input
+            id="product-image"
+            name="image"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            @change="onFileChange($event)"
+            class="sr-only"
+          />
+        </label>
+
+        @if(imageError)
+          <p id="product-image-error" role="alert" class="text-xs text-status-danger-text">
+            {{ imageError }}
+          </p>
+        @end
+      </div>
+
+      @!component('components/ui/input_field', {
+        name: 'name',
+        label: 'Nama Produk',
+        value: nameValue,
+        required: true,
+        maxlength: 160,
+        placeholder: 'Contoh: Biji Kopi Arabika Toraja Sapan 250g',
+      })
+
+      <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+        <div class="space-y-1.5">
+          <label for="category_id" class="block text-xs font-medium text-text-primary">
+            Kategori
+            <span class="ml-0.5 text-status-danger-text" aria-hidden="true">*</span>
+          </label>
+          <select
+            id="category_id"
+            name="category_id"
+            required
+            aria-invalid="{{ categoryError ? 'true' : 'false' }}"
+            @if(categoryError)
+              aria-describedby="category_id-error"
+            @end
+            class="w-full rounded-md border bg-surface-card px-3 py-2 text-sm text-text-primary transition-colors focus:outline-none {{ categoryError ? 'border-status-danger-text focus:border-status-danger-text focus:ring-1 focus:ring-status-danger-text' : 'border-border-strong focus:border-brand-primary focus:ring-1 focus:ring-brand-primary' }}"
+          >
+            <option value="">Pilih kategori</option>
+            @each(category in categories)
+              <option
+                value="{{ category.id }}"
+                {{ selectedCategoryId === String(category.id) ? 'selected' : '' }}
+              >
+                {{ category.name }}
+              </option>
+            @end
+          </select>
+          @if(categoryError)
+            <p id="category_id-error" role="alert" class="text-xs text-status-danger-text">
+              {{ categoryError }}
+            </p>
+          @end
+        </div>
+
+        @!component('components/ui/input_field', {
+          name: 'price',
+          label: 'Harga (Rp)',
+          type: 'number',
+          value: priceValue,
+          required: true,
+          min: 1,
+          step: 1,
+          inputmode: 'numeric',
+          placeholder: '85000',
+        })
+
+        @!component('components/ui/input_field', {
+          name: 'stock',
+          label: isEdit ? 'Stok' : 'Stok Awal',
+          type: 'number',
+          value: stockValue,
+          required: true,
+          min: 0,
+          step: 1,
+          inputmode: 'numeric',
+          placeholder: '15',
+        })
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="description" class="block text-xs font-medium text-text-primary">
+          Deskripsi Produk
+          <span class="ml-0.5 text-status-danger-text" aria-hidden="true">*</span>
+        </label>
+        <textarea
+          id="description"
+          name="description"
+          rows="4"
+          required
+          minlength="10"
+          maxlength="5000"
+          aria-invalid="{{ descError ? 'true' : 'false' }}"
+          @if(descError)
+            aria-describedby="description-error"
+          @end
+          placeholder="Jelaskan detail produk, bahan, ukuran, atau keunggulan utamanya..."
+          class="w-full rounded-md border bg-surface-card px-3 py-2 text-sm text-text-primary placeholder:text-text-muted transition-colors focus:outline-none {{ descError ? 'border-status-danger-text focus:border-status-danger-text focus:ring-1 focus:ring-status-danger-text' : 'border-border-strong focus:border-brand-primary focus:ring-1 focus:ring-brand-primary' }}"
+        >{{ descriptionValue }}</textarea>
+        @if(descError)
+          <p id="description-error" role="alert" class="text-xs text-status-danger-text">
+            {{ descError }}
+          </p>
+        @end
+      </div>
+
+      <div class="space-y-1.5 sm:max-w-[240px]">
+        <label for="status" class="block text-xs font-medium text-text-primary">
+          Status Publikasi
+        </label>
+        <select
+          id="status"
+          name="status"
+          class="w-full rounded-md border border-border-strong bg-surface-card px-3 py-2 text-sm text-text-primary transition-colors focus:border-brand-primary focus:outline-none focus:ring-1 focus:ring-brand-primary"
+        >
+          <option value="active" {{ selectedStatus === 'active' ? 'selected' : '' }}>Aktif (Tampil di Katalog)</option>
+          <option value="inactive" {{ selectedStatus === 'inactive' ? 'selected' : '' }}>Nonaktif (Disembunyikan)</option>
+        </select>
+        @if(statusError)
+          <p id="status-error" role="alert" class="text-xs text-status-danger-text">
+            {{ statusError }}
+          </p>
+        @end
+      </div>
+
+      <div class="flex flex-col-reverse gap-2.5 border-t border-border-default pt-4 sm:flex-row sm:items-center sm:justify-end">
+        <a
+          href="/seller/products"
+          class="inline-flex items-center justify-center rounded-md border border-border-strong bg-surface-card px-4 py-2.5 text-sm font-semibold text-text-primary transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+        >
+          Batal
+        </a>
+
+        @component('components/ui/button', { type: 'submit', variant: 'primary' })
+          {{ submitLabel }}
+        @end
+      </div>
+    </form>
+  </div>
+@end

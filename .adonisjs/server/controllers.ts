@@ -5,4 +5,7 @@
 
 export const controllers = {
   Auth: () => import('#controllers/auth_controller'),
+  seller: {
+    Products: () => import('#controllers/seller/products_controller'),
+  },
 }
