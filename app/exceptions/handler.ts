@@ -1,3 +1,4 @@
+import { errors as bouncerErrors } from '@adonisjs/bouncer'
 import app from '@adonisjs/core/services/app'
 import { type HttpContext, ExceptionHandler } from '@adonisjs/core/http'
 import type { StatusPageRange, StatusPageRenderer } from '@adonisjs/core/types/http'
@@ -34,6 +35,46 @@ export default class HttpExceptionHandler extends ExceptionHandler {
    * response to the client
    */
   async handle(error: unknown, ctx: HttpContext) {
+    if (error instanceof bouncerErrors.E_AUTHORIZATION_FAILURE) {
+      const user = ctx.auth.user
+      const status = error.status || 403
+      const message = error.message || 'Anda tidak memiliki izin untuk mengakses sumber daya ini.'
+
+      ctx.logger.warn(
+        {
+          event: 'auth.idor_denied',
+          userId: user?.id ?? null,
+          role: user?.role ?? null,
+          url: ctx.request.url(),
+        },
+        'Bouncer authorization denied'
+      )
+
+      if (ctx.request.accepts(['html', 'json']) === 'json') {
+        return ctx.response.status(status).send({
+          error: {
+            code: 'E_FORBIDDEN_OWNER',
+            message,
+          },
+        })
+      }
+
+      if (user?.role === 'seller' && !user.store) {
+        await user.load('store')
+      }
+
+      const html = await ctx.view.render('pages/errors/403', {
+        currentRole: user?.role ?? 'buyer',
+        requiredRole: user?.role ?? 'seller',
+        heading: message,
+        userEmail: user?.email ?? '',
+        requestedPath: ctx.request.url(),
+        store: user?.role === 'seller' ? user.store : null,
+      })
+
+      return ctx.response.status(status).send(html)
+    }
+
     return super.handle(error, ctx)
   }
 
