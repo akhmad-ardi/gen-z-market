@@ -10,5 +10,13 @@ export default {
         },
       },
     },
+    products: {
+      columns: {
+        status: {
+          tsType: `'active' | 'inactive'`,
+          decorators: [{ name: '@column' }],
+        },
+      },
+    },
   },
 } satisfies SchemaRules
