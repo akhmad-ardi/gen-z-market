@@ -15,7 +15,7 @@ const driveConfig = defineConfig({
        * The directory where files are stored. Use app.makePath
        * to create an absolute path from your application root.
        */
-      location: app.makePath('storage'),
+      location: app.makePath('storage/uploads'),
 
       /**
        * When true, Drive registers a route to serve files
@@ -34,15 +34,15 @@ const driveConfig = defineConfig({
        * accessible via URL. Private files require signed URLs.
        */
       visibility: 'public',
-    }), 
+    }),
     r2: services.s3({
       credentials: {
-        accessKeyId: env.get('R2_KEY'),
-        secretAccessKey: env.get('R2_SECRET'),
+        accessKeyId: env.get('R2_KEY', ''),
+        secretAccessKey: env.get('R2_SECRET', ''),
       },
       region: 'auto',
-      bucket: env.get('R2_BUCKET'),
-      endpoint: env.get('R2_ENDPOINT'),
+      bucket: env.get('R2_BUCKET', ''),
+      endpoint: env.get('R2_ENDPOINT', ''),
       visibility: 'public',
     }),
   },
