@@ -12,11 +12,12 @@ import { authThrottle } from '#start/limiter'
 import router from '@adonisjs/core/services/router'
 
 const AuthController = () => import('#controllers/auth_controller')
+const CatalogController = () => import('#controllers/catalog_controller')
 const SellerDashboardController = () => import('#controllers/seller/dashboard_controller')
 const SellerProductsController = () => import('#controllers/seller/products_controller')
 const SellerStoreController = () => import('#controllers/seller/store_controller')
 
-router.on('/').render('pages/home').as('home')
+router.get('/', [CatalogController, 'index']).as('home')
 
 router
   .group(() => {

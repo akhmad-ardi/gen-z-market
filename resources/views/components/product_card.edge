@@ -1,0 +1,68 @@
+@let(product = $props.get('product'))
+@let(imageUrl = $props.get('imageUrl') ?? null)
+@let(isLowStock = product.stock <= 5)
+
+<article class="flex h-full flex-col overflow-hidden rounded-lg border border-border-default bg-surface-card transition-colors hover:border-border-strong">
+  <a
+    href="/products/{{ product.slug }}"
+    class="relative block aspect-[4/3] w-full overflow-hidden bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-primary"
+  >
+    @if(imageUrl)
+      <img
+        src="{{ imageUrl }}"
+        alt="{{ product.name }}"
+        loading="lazy"
+        class="size-full object-cover"
+      />
+    @else
+      <div
+        aria-hidden="true"
+        class="flex size-full items-center justify-center bg-surface-subtle text-text-muted"
+      >
+        @svg('lucide:image', { width: 24, height: 24, 'stroke-width': 1.5 })
+      </div>
+    @end
+
+    @if(product.category?.name)
+      <span class="absolute left-2 top-2 max-w-[calc(100%-1rem)] truncate rounded-sm border border-border-default bg-surface-card/95 px-2 py-0.5 text-[10px] font-semibold leading-tight text-text-secondary sm:left-2.5 sm:top-2.5">
+        {{ product.category.name }}
+      </span>
+    @end
+  </a>
+
+  <div class="flex flex-1 flex-col gap-1.5 p-2.5 sm:p-3.5">
+    <a
+      href="/products/{{ product.slug }}"
+      title="{{ product.name }}"
+      class="line-clamp-2 min-h-[2.5rem] break-words rounded-sm text-[13px] font-semibold leading-[1.4] text-text-primary transition-colors hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+    >
+      {{ product.name }}
+    </a>
+
+    @if(product.store)
+      <a
+        href="/stores/{{ product.store.slug }}"
+        title="{{ product.store.name }}"
+        class="truncate rounded-sm text-xs text-text-muted transition-colors hover:text-brand-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+      >
+        {{ product.store.name }}
+      </a>
+    @end
+
+    <div class="mt-auto flex flex-wrap items-center justify-between gap-1.5 pt-1">
+      <span class="whitespace-nowrap text-[13px] font-bold leading-[1.3] text-text-primary tabular-nums sm:text-[15px]">
+        {{ formatRupiah(product.price) }}
+      </span>
+
+      @if(isLowStock)
+        <span class="whitespace-nowrap rounded-sm bg-status-warning-bg px-1.5 py-0.5 text-[10px] font-semibold leading-tight text-status-warning-text tabular-nums sm:px-2 sm:text-[11px]">
+          Sisa {{ product.stock }}
+        </span>
+      @else
+        <span class="whitespace-nowrap rounded-sm bg-surface-subtle px-1.5 py-0.5 text-[10px] font-semibold leading-tight text-text-secondary tabular-nums sm:px-2 sm:text-[11px]">
+          Stok {{ product.stock }}
+        </span>
+      @end
+    </div>
+  </div>
+</article>

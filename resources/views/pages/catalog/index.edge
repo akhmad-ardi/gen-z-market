@@ -1,0 +1,401 @@
+@layouts.buyer({
+  title: 'Katalog Produk',
+  searchQuery: filters.q,
+  activeNav: 'catalog',
+})
+  <div
+    x-data="{ filterOpen: false }"
+    @keydown.escape.window="filterOpen = false"
+    class="flex items-start gap-7"
+  >
+    {{-- Desktop Filter Sidebar (252px) --}}
+    <aside
+      aria-label="Filter katalog"
+      class="hidden w-[252px] shrink-0 rounded-lg border border-border-default bg-surface-card p-5 lg:block"
+    >
+      <h2 class="text-[15px] font-bold leading-snug text-text-primary">
+        Filter Katalog
+      </h2>
+
+      <div class="mt-4 space-y-2">
+        <p class="text-xs font-semibold text-text-secondary">
+          Kategori
+        </p>
+
+        <nav aria-label="Filter kategori" class="flex flex-col gap-1">
+          <a
+            href="{{ allCategoriesUrl }}"
+            @if(!filters.category)
+              aria-current="true"
+            @end
+            class="flex items-center justify-between gap-2 rounded-sm px-2.5 py-1.5 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary {{ !filters.category ? 'bg-brand-soft font-semibold text-brand-primary' : 'text-text-secondary hover:bg-surface-subtle hover:text-text-primary' }}"
+          >
+            <span class="truncate">Semua Kategori</span>
+            <span class="shrink-0 tabular-nums text-xs">({{ totalActiveProducts }})</span>
+          </a>
+
+          @each(cat in categoryLinks)
+            <a
+              href="{{ cat.url }}"
+              @if(cat.isActive)
+                aria-current="true"
+              @end
+              class="flex items-center justify-between gap-2 rounded-sm px-2.5 py-1.5 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary {{ cat.isActive ? 'bg-brand-soft font-semibold text-brand-primary' : 'text-text-secondary hover:bg-surface-subtle hover:text-text-primary' }}"
+            >
+              <span class="truncate">{{ cat.name }}</span>
+              <span class="shrink-0 tabular-nums text-xs">({{ cat.count }})</span>
+            </a>
+          @end
+        </nav>
+      </div>
+
+      <form method="GET" action="/" class="mt-5 space-y-3 border-t border-border-default pt-4">
+        @if(filters.q)
+          <input type="hidden" name="q" value="{{ filters.q }}" />
+        @end
+        @if(filters.category)
+          <input type="hidden" name="category" value="{{ filters.category }}" />
+        @end
+        @if(filters.sort && filters.sort !== 'newest')
+          <input type="hidden" name="sort" value="{{ filters.sort }}" />
+        @end
+
+        <p class="text-xs font-semibold text-text-secondary">
+          Rentang Harga (Rp)
+        </p>
+
+        <div class="space-y-1.5">
+          <label for="min-price-desktop" class="block text-xs font-medium text-text-primary">
+            Minimum
+          </label>
+          <input
+            id="min-price-desktop"
+            type="number"
+            name="min_price"
+            min="0"
+            step="1"
+            inputmode="numeric"
+            value="{{ filters.minPrice }}"
+            placeholder="50000"
+            class="w-full rounded-md border border-border-strong bg-surface-card px-3 py-2 text-[13px] text-text-primary tabular-nums placeholder:text-text-muted transition-colors focus:border-brand-primary focus:outline-none focus:ring-1 focus:ring-brand-primary"
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="max-price-desktop" class="block text-xs font-medium text-text-primary">
+            Maksimum
+          </label>
+          <input
+            id="max-price-desktop"
+            type="number"
+            name="max_price"
+            min="0"
+            step="1"
+            inputmode="numeric"
+            value="{{ filters.maxPrice }}"
+            placeholder="500000"
+            class="w-full rounded-md border border-border-strong bg-surface-card px-3 py-2 text-[13px] text-text-primary tabular-nums placeholder:text-text-muted transition-colors focus:border-brand-primary focus:outline-none focus:ring-1 focus:ring-brand-primary"
+          />
+        </div>
+
+        <div class="flex flex-col gap-2 pt-1">
+          @component('components/ui/button', { type: 'submit', variant: 'primary', size: 'sm', fullWidth: true })
+            Terapkan Filter
+          @end
+
+          <a
+            href="/"
+            class="inline-flex w-full items-center justify-center rounded-md border border-border-strong bg-surface-card px-3 py-1.5 text-sm font-semibold text-text-primary transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+          >
+            Reset Filter
+          </a>
+        </div>
+      </form>
+    </aside>
+
+    {{-- Tablet & Mobile Filter Drawer --}}
+    <div
+      x-show="filterOpen"
+      x-cloak
+      class="fixed inset-0 z-40 lg:hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Filter kategori dan harga"
+    >
+      <div
+        class="fixed inset-0 bg-text-primary/40"
+        @click="filterOpen = false"
+        aria-hidden="true"
+      ></div>
+
+      <div class="fixed inset-y-0 left-0 z-50 flex w-full max-w-[300px] flex-col overflow-y-auto border-r border-border-default bg-surface-card p-5">
+        <div class="flex items-center justify-between border-b border-border-default pb-3">
+          <h2 class="text-[15px] font-bold text-text-primary">
+            Filter Katalog
+          </h2>
+          <button
+            type="button"
+            @click="filterOpen = false"
+            aria-label="Tutup filter"
+            class="inline-flex cursor-pointer items-center justify-center rounded-md p-1.5 text-text-secondary hover:bg-surface-subtle hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+          >
+            @svg('lucide:x', { width: 18, height: 18, 'stroke-width': 1.75, 'aria-hidden': 'true' })
+          </button>
+        </div>
+
+        <div class="mt-4 space-y-2">
+          <p class="text-xs font-semibold text-text-secondary">
+            Kategori
+          </p>
+
+          <nav aria-label="Filter kategori mobile" class="flex flex-col gap-1">
+            <a
+              href="{{ allCategoriesUrl }}"
+              @if(!filters.category)
+                aria-current="true"
+              @end
+              class="flex items-center justify-between gap-2 rounded-sm px-2.5 py-2 text-[13px] transition-colors {{ !filters.category ? 'bg-brand-soft font-semibold text-brand-primary' : 'text-text-secondary hover:bg-surface-subtle hover:text-text-primary' }}"
+            >
+              <span class="truncate">Semua Kategori</span>
+              <span class="shrink-0 tabular-nums text-xs">({{ totalActiveProducts }})</span>
+            </a>
+
+            @each(cat in categoryLinks)
+              <a
+                href="{{ cat.url }}"
+                @if(cat.isActive)
+                  aria-current="true"
+                @end
+                class="flex items-center justify-between gap-2 rounded-sm px-2.5 py-2 text-[13px] transition-colors {{ cat.isActive ? 'bg-brand-soft font-semibold text-brand-primary' : 'text-text-secondary hover:bg-surface-subtle hover:text-text-primary' }}"
+              >
+                <span class="truncate">{{ cat.name }}</span>
+                <span class="shrink-0 tabular-nums text-xs">({{ cat.count }})</span>
+              </a>
+            @end
+          </nav>
+        </div>
+
+        <form method="GET" action="/" class="mt-5 space-y-3 border-t border-border-default pt-4">
+          @if(filters.q)
+            <input type="hidden" name="q" value="{{ filters.q }}" />
+          @end
+          @if(filters.category)
+            <input type="hidden" name="category" value="{{ filters.category }}" />
+          @end
+          @if(filters.sort && filters.sort !== 'newest')
+            <input type="hidden" name="sort" value="{{ filters.sort }}" />
+          @end
+
+          <p class="text-xs font-semibold text-text-secondary">
+            Rentang Harga (Rp)
+          </p>
+
+          <div class="space-y-1.5">
+            <label for="min-price-drawer" class="block text-xs font-medium text-text-primary">
+              Minimum
+            </label>
+            <input
+              id="min-price-drawer"
+              type="number"
+              name="min_price"
+              min="0"
+              step="1"
+              inputmode="numeric"
+              value="{{ filters.minPrice }}"
+              placeholder="50000"
+              class="w-full rounded-md border border-border-strong bg-surface-card px-3 py-2 text-[13px] text-text-primary tabular-nums placeholder:text-text-muted focus:border-brand-primary focus:outline-none focus:ring-1 focus:ring-brand-primary"
+            />
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="max-price-drawer" class="block text-xs font-medium text-text-primary">
+              Maksimum
+            </label>
+            <input
+              id="max-price-drawer"
+              type="number"
+              name="max_price"
+              min="0"
+              step="1"
+              inputmode="numeric"
+              value="{{ filters.maxPrice }}"
+              placeholder="500000"
+              class="w-full rounded-md border border-border-strong bg-surface-card px-3 py-2 text-[13px] text-text-primary tabular-nums placeholder:text-text-muted focus:border-brand-primary focus:outline-none focus:ring-1 focus:ring-brand-primary"
+            />
+          </div>
+
+          <div class="flex flex-col gap-2 pt-1">
+            @component('components/ui/button', { type: 'submit', variant: 'primary', size: 'sm', fullWidth: true })
+              Terapkan Filter
+            @end
+
+            <a
+              href="/"
+              class="inline-flex w-full items-center justify-center rounded-md border border-border-strong bg-surface-card px-3 py-1.5 text-sm font-semibold text-text-primary transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+            >
+              Reset Filter
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    {{-- Main Catalog Column --}}
+    <section aria-label="Daftar produk" class="min-w-0 flex-1 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5">
+          <button
+            type="button"
+            @click="filterOpen = true"
+            :aria-expanded="filterOpen"
+            class="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border-strong bg-surface-card px-3 py-1.5 text-xs font-semibold text-text-primary transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary lg:hidden"
+          >
+            @svg('lucide:sliders-horizontal', { width: 14, height: 14, 'stroke-width': 1.75, 'aria-hidden': 'true' })
+            <span class="hidden sm:inline">Filter (Kategori &amp; Harga)</span>
+            <span class="sm:hidden">Filter</span>
+            @if(activeFilterCount > 0)
+              <span class="rounded-sm bg-brand-soft px-1.5 py-0.5 text-[10px] font-bold text-brand-primary tabular-nums">
+                {{ activeFilterCount }}
+              </span>
+            @end
+          </button>
+
+          <p class="hidden text-sm font-medium text-text-secondary tabular-nums md:block">
+            @if(products.total > 0)
+              Menampilkan {{ rangeStart }}–{{ rangeEnd }} dari {{ products.total }} produk aktif
+            @else
+              0 produk aktif ditemukan
+            @end
+          </p>
+        </div>
+
+        <form method="GET" action="/" class="shrink-0">
+          @if(filters.q)
+            <input type="hidden" name="q" value="{{ filters.q }}" />
+          @end
+          @if(filters.category)
+            <input type="hidden" name="category" value="{{ filters.category }}" />
+          @end
+          @if(filters.minPrice)
+            <input type="hidden" name="min_price" value="{{ filters.minPrice }}" />
+          @end
+          @if(filters.maxPrice)
+            <input type="hidden" name="max_price" value="{{ filters.maxPrice }}" />
+          @end
+
+          <label for="catalog-sort" class="sr-only">Urutkan produk</label>
+          <select
+            id="catalog-sort"
+            name="sort"
+            onchange="this.form.submit()"
+            aria-label="Urutkan produk"
+            class="rounded-md border border-border-strong bg-surface-card px-3 py-1.5 text-xs font-medium text-text-primary transition-colors focus:border-brand-primary focus:outline-none focus:ring-1 focus:ring-brand-primary sm:text-[13px]"
+          >
+            <option value="newest" {{ filters.sort === 'newest' ? 'selected' : '' }}>Urutkan: Terbaru</option>
+            <option value="price_asc" {{ filters.sort === 'price_asc' ? 'selected' : '' }}>Urutkan: Harga Terendah</option>
+            <option value="price_desc" {{ filters.sort === 'price_desc' ? 'selected' : '' }}>Urutkan: Harga Tertinggi</option>
+          </select>
+        </form>
+      </div>
+
+      <p class="text-xs font-medium text-text-secondary tabular-nums md:hidden">
+        @if(products.total > 0)
+          Menampilkan {{ rangeStart }}–{{ rangeEnd }} dari {{ products.total }} produk aktif
+        @else
+          0 produk aktif ditemukan
+        @end
+      </p>
+
+      @if(products.length === 0)
+        <div class="rounded-lg border border-border-default bg-surface-card px-6 py-12 text-center">
+          <div class="mx-auto flex size-10 items-center justify-center rounded-md bg-surface-subtle text-text-muted">
+            @svg('lucide:search-x', { width: 20, height: 20, 'stroke-width': 1.75, 'aria-hidden': 'true' })
+          </div>
+
+          <h1 class="mt-3 text-base font-bold text-text-primary">
+            Produk tidak ditemukan
+          </h1>
+
+          @if(filters.q)
+            <p class="mt-1 text-sm text-text-secondary">
+              Tidak ada produk aktif yang cocok dengan kata kunci
+              <span class="font-semibold text-text-primary">"{{ filters.q }}"</span>.
+            </p>
+          @elseif(hasAnyFilter)
+            <p class="mt-1 text-sm text-text-secondary">
+              Tidak ada produk aktif yang sesuai dengan kombinasi filter yang dipilih.
+            </p>
+          @else
+            <p class="mt-1 text-sm text-text-secondary">
+              Belum ada produk aktif yang tersedia di katalog saat ini.
+            </p>
+          @end
+
+          @if(hasAnyFilter)
+            <div class="mt-4">
+              <a
+                href="/"
+                class="inline-flex items-center rounded-md border border-border-strong bg-surface-card px-4 py-2 text-sm font-semibold text-text-primary transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+              >
+                Reset Filter
+              </a>
+            </div>
+          @end
+        </div>
+      @else
+        <div class="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3.5 lg:grid-cols-4 lg:gap-4">
+          @each(product in products)
+            @component('components/product_card', {
+              product,
+              imageUrl: imageUrls[String(product.id)] ?? null,
+            })
+            @end
+          @end
+        </div>
+
+        @if(products.hasPages)
+          <nav
+            aria-label="Navigasi halaman katalog"
+            class="flex flex-col gap-3 border-t border-border-default pt-4 text-xs sm:flex-row sm:items-center sm:justify-between"
+          >
+            <p class="text-text-muted tabular-nums">
+              Halaman {{ products.currentPage }} dari {{ products.lastPage }} (Maks. 20 produk/halaman)
+            </p>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              @if(products.getPreviousPageUrl())
+                <a
+                  href="{{ products.getPreviousPageUrl() }}"
+                  class="rounded-md border border-border-strong bg-surface-card px-3 py-1.5 font-semibold text-text-primary transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+                >
+                  &larr; Sebelumnya
+                </a>
+              @end
+
+              @each(link in products.getUrlsForRange(Math.max(1, products.currentPage - 2), Math.min(products.lastPage, products.currentPage + 2)))
+                <a
+                  href="{{ link.url }}"
+                  @if(link.isActive)
+                    aria-current="page"
+                  @end
+                  class="rounded-md px-3 py-1.5 font-semibold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary {{ link.isActive ? 'bg-brand-primary text-text-inverse' : 'border border-border-strong bg-surface-card text-text-primary hover:bg-surface-subtle' }}"
+                >
+                  {{ link.page }}
+                </a>
+              @end
+
+              @if(products.getNextPageUrl())
+                <a
+                  href="{{ products.getNextPageUrl() }}"
+                  class="rounded-md border border-border-strong bg-surface-card px-3 py-1.5 font-semibold text-text-primary transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+                >
+                  Berikutnya &rarr;
+                </a>
+              @end
+            </div>
+          </nav>
+        @end
+      @end
+    </section>
+  </div>
+@end
