@@ -12,6 +12,7 @@ import { authThrottle } from '#start/limiter'
 import router from '@adonisjs/core/services/router'
 
 const AuthController = () => import('#controllers/auth_controller')
+const CartController = () => import('#controllers/cart_controller')
 const CatalogController = () => import('#controllers/catalog_controller')
 const StoresController = () => import('#controllers/stores_controller')
 const SellerDashboardController = () => import('#controllers/seller/dashboard_controller')
@@ -49,11 +50,14 @@ router
   .group(() => {
     router.post('/logout', [AuthController, 'logout']).as('auth.logout')
 
-    // shortcut: placeholder route until T3.4 implements full multi-store cart
     router
-      .get('/cart', ({ view }) => view.render('pages/buyer/cart_placeholder'))
+      .group(() => {
+        router.get('/cart', [CartController, 'index']).as('cart.index')
+        router.post('/cart/items', [CartController, 'store']).as('cart.items.store')
+        router.patch('/cart/items/:id', [CartController, 'update']).as('cart.items.update')
+        router.delete('/cart/items/:id', [CartController, 'destroy']).as('cart.items.destroy')
+      })
       .use(middleware.role({ role: 'buyer' }))
-      .as('cart.index')
 
     router
       .group(() => {
