@@ -61,8 +61,11 @@ export default class ProductsController {
       })
     )
 
+    const storeLogoUrl = store.logoPath ? await MediaService.getUrl(store.logoPath) : null
+
     return view.render('pages/seller/products/index', {
       store,
+      storeLogoUrl,
       products,
       imageUrls,
       filters: { q, status },
@@ -71,10 +74,14 @@ export default class ProductsController {
 
   async create({ auth, view }: HttpContext) {
     const store = await this.getAuthenticatedStore(auth)
-    const categories = await Category.query().orderBy('name', 'asc')
+    const [categories, storeLogoUrl] = await Promise.all([
+      Category.query().orderBy('name', 'asc'),
+      store.logoPath ? MediaService.getUrl(store.logoPath) : Promise.resolve(null),
+    ])
 
     return view.render('pages/seller/products/form', {
       store,
+      storeLogoUrl,
       categories,
       product: null,
       imageUrl: null,
@@ -129,11 +136,15 @@ export default class ProductsController {
 
     await bouncer.with('ProductPolicy').authorize('manage', product)
 
-    const categories = await Category.query().orderBy('name', 'asc')
-    const imageUrl = product.imagePath ? await MediaService.getUrl(product.imagePath) : null
+    const [categories, imageUrl, storeLogoUrl] = await Promise.all([
+      Category.query().orderBy('name', 'asc'),
+      product.imagePath ? MediaService.getUrl(product.imagePath) : Promise.resolve(null),
+      store.logoPath ? MediaService.getUrl(store.logoPath) : Promise.resolve(null),
+    ])
 
     return view.render('pages/seller/products/form', {
       store,
+      storeLogoUrl,
       categories,
       product,
       imageUrl,
