@@ -6,6 +6,8 @@ export type ScannedRoutes = {
   ALL: {
     'drive.fs.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
     'home': { paramsTuple?: []; params?: {} }
+    'products.show': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
+    'stores.show': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
     'auth.login.show': { paramsTuple?: []; params?: {} }
     'auth.login': { paramsTuple?: []; params?: {} }
     'auth.register.buyer.show': { paramsTuple?: []; params?: {} }
@@ -28,6 +30,8 @@ export type ScannedRoutes = {
   GET: {
     'drive.fs.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
     'home': { paramsTuple?: []; params?: {} }
+    'products.show': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
+    'stores.show': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
     'auth.login.show': { paramsTuple?: []; params?: {} }
     'auth.register.buyer.show': { paramsTuple?: []; params?: {} }
     'auth.register.seller.show': { paramsTuple?: []; params?: {} }
@@ -41,6 +45,8 @@ export type ScannedRoutes = {
   HEAD: {
     'drive.fs.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
     'home': { paramsTuple?: []; params?: {} }
+    'products.show': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
+    'stores.show': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
     'auth.login.show': { paramsTuple?: []; params?: {} }
     'auth.register.buyer.show': { paramsTuple?: []; params?: {} }
     'auth.register.seller.show': { paramsTuple?: []; params?: {} }

@@ -222,4 +222,50 @@ export default class CatalogController {
       },
     })
   }
+
+  async show({ auth, params, view }: HttpContext) {
+    const product = await Product.query()
+      .where('slug', String(params.slug ?? ''))
+      .whereNull('deleted_at')
+      .preload('store')
+      .preload('category')
+      .firstOrFail()
+
+    const [imageUrl, storeLogoUrl, activeCountRow] = await Promise.all([
+      product.imagePath ? MediaService.getUrl(product.imagePath) : Promise.resolve(null),
+      product.store.logoPath ? MediaService.getUrl(product.store.logoPath) : Promise.resolve(null),
+      db
+        .from('products')
+        .where('store_id', String(product.storeId))
+        .where('status', 'active')
+        .whereNull('deleted_at')
+        .where('stock', '>', 0)
+        .count('* as total')
+        .first(),
+    ])
+
+    const storeActiveProductsCount =
+      Number((activeCountRow as { total?: number | string } | null)?.total) || 0
+    const storeInitials =
+      product.store.name
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 3)
+        .map((part) => part[0]?.toUpperCase() ?? '')
+        .join('') || 'TK'
+
+    const isSeller = auth.user?.role === 'seller'
+    const isPurchasable = product.status === 'active' && product.stock > 0
+
+    return view.render('pages/catalog/show', {
+      product,
+      imageUrl,
+      storeLogoUrl,
+      storeInitials,
+      storeActiveProductsCount,
+      isSeller,
+      isPurchasable,
+      unitPrice: Number(product.price),
+    })
+  }
 }

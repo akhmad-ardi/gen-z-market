@@ -11,4 +11,5 @@ export const controllers = {
     Products: () => import('#controllers/seller/products_controller'),
     Store: () => import('#controllers/seller/store_controller'),
   },
+  Stores: () => import('#controllers/stores_controller'),
 }
