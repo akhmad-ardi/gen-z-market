@@ -7,6 +7,36 @@
 import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
 
+export class CartItemSchema extends BaseModel {
+  static $columns = ['cartId', 'createdAt', 'id', 'productId', 'quantity', 'updatedAt'] as const
+  $columns = CartItemSchema.$columns
+  @column()
+  declare cartId: bigint | number
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: bigint | number
+  @column()
+  declare productId: bigint | number
+  @column()
+  declare quantity: number
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
+export class CartSchema extends BaseModel {
+  static $columns = ['buyerId', 'createdAt', 'id', 'updatedAt'] as const
+  $columns = CartSchema.$columns
+  @column()
+  declare buyerId: bigint | number
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: bigint | number
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+}
+
 export class CategorySchema extends BaseModel {
   static $columns = ['id', 'name', 'slug'] as const
   $columns = CategorySchema.$columns
