@@ -1,13 +1,9 @@
 import InvalidOrderTransitionException from '#exceptions/invalid_order_transition_exception'
 import Order, { type OrderStatus } from '#models/order'
-import OrderExpiryService from '#services/order_expiry_service'
 import OrderLifecycleService from '#services/order_lifecycle_service'
-import SandboxPaymentGateway from '#services/sandbox_payment_gateway'
 import { errors as httpErrors, type HttpContext } from '@adonisjs/core/http'
 import db from '@adonisjs/lucid/services/db'
-import { DateTime } from 'luxon'
 
-const ORDER_EXPIRED_MESSAGE = 'Pesanan telah melewati batas waktu pembayaran 24 jam'
 const VALID_STATUSES: readonly OrderStatus[] = [
   'pending_payment',
   'processing',
@@ -114,151 +110,55 @@ export default class BuyerOrdersController {
     const order = await Order.query().where('id', orderId).firstOrFail()
     await bouncer.with('OrderPolicy').authorize('pay', order)
 
-    const now = DateTime.now()
+    try {
+      const { order: paidOrder, confirmation } = await OrderLifecycleService.payOrder(order)
 
-    if (order.status === 'pending_payment' && order.paymentExpiresAt <= now) {
-      await OrderExpiryService.cancelSingleExpiredOrder(order.id, now)
-      if (wantsJson(request)) {
-        return response.status(409).send({
-          error: {
-            code: 'E_ORDER_EXPIRED',
-            message: ORDER_EXPIRED_MESSAGE,
-          },
-        })
-      }
-
-      session.flash('notification', {
-        type: 'error',
-        message: ORDER_EXPIRED_MESSAGE,
-      })
-      return response.redirect().withQs(false).toPath('/orders')
-    }
-
-    if (order.status !== 'pending_payment') {
-      const message = 'Pesanan ini tidak berada pada status menunggu pembayaran.'
-      if (wantsJson(request)) {
-        return response.status(409).send({
-          error: {
-            code: 'E_INVALID_ORDER_STATUS',
-            message,
-          },
-        })
-      }
-
-      session.flash('notification', {
-        type: 'warning',
-        message,
-      })
-      return response.redirect().withQs(false).toPath('/orders')
-    }
-
-    const gateway = new SandboxPaymentGateway()
-    const confirmation = await gateway.confirmPayment(order)
-
-    const result = await db.transaction(async (trx) => {
-      const locked = await Order.query({ client: trx })
-        .where('id', String(order.id))
-        .forUpdate()
-        .firstOrFail()
-
-      const txNow = DateTime.now()
-      if (locked.status !== 'pending_payment') {
-        return { outcome: 'invalid_status' as const, order: locked }
-      }
-
-      if (locked.paymentExpiresAt <= txNow) {
-        locked.status = 'cancelled'
-        locked.cancelReason = 'payment_expired'
-        await locked.useTransaction(trx).save()
-        await OrderExpiryService.restoreStockForOrders(trx, [String(locked.id)])
-        return { outcome: 'expired' as const, order: locked }
-      }
-
-      if (!confirmation.paid) {
-        return { outcome: 'payment_failed' as const, order: locked }
-      }
-
-      locked.status = 'processing'
-      locked.paidAt = txNow
-      await locked.useTransaction(trx).save()
-      return { outcome: 'paid' as const, order: locked }
-    })
-
-    if (result.outcome === 'expired') {
       logger.info(
         {
-          event: 'order.auto_cancelled',
-          count: 1,
-          orderId: Number(result.order.id),
-          trigger: 'lazy_check',
+          event: 'order.paid',
+          orderId: Number(paidOrder.id),
+          orderCode: paidOrder.orderCode,
+          provider: confirmation.provider,
+          reference: confirmation.reference,
         },
-        'Expired order cancelled during payment transaction'
+        'Order payment confirmed via sandbox gateway'
       )
 
       if (wantsJson(request)) {
-        return response.status(409).send({
-          error: {
-            code: 'E_ORDER_EXPIRED',
-            message: ORDER_EXPIRED_MESSAGE,
-          },
+        return response.send({
+          id: Number(paidOrder.id),
+          order_code: paidOrder.orderCode,
+          status: paidOrder.status,
+          paid_at: paidOrder.paidAt?.toISO() ?? null,
+          payment_reference: confirmation.reference,
         })
       }
 
       session.flash('notification', {
-        type: 'error',
-        message: ORDER_EXPIRED_MESSAGE,
+        type: 'success',
+        message: `Pembayaran untuk pesanan ${paidOrder.orderCode} berhasil dikonfirmasi.`,
       })
       return response.redirect().withQs(false).toPath('/orders')
-    }
+    } catch (error) {
+      if (error instanceof InvalidOrderTransitionException) {
+        if (wantsJson(request)) {
+          return response.status(error.status).send({
+            error: {
+              code: error.code,
+              message: error.message,
+            },
+          })
+        }
 
-    if (result.outcome !== 'paid') {
-      const message =
-        result.outcome === 'invalid_status'
-          ? 'Pesanan ini tidak berada pada status menunggu pembayaran.'
-          : 'Pembayaran sandbox gagal dikonfirmasi.'
-      if (wantsJson(request)) {
-        return response.status(409).send({
-          error: {
-            code:
-              result.outcome === 'invalid_status' ? 'E_INVALID_ORDER_STATUS' : 'E_PAYMENT_FAILED',
-            message,
-          },
+        session.flash('notification', {
+          type: error.code === 'E_ORDER_EXPIRED' ? 'error' : 'warning',
+          message: error.message,
         })
+        return response.redirect().withQs(false).toPath('/orders')
       }
 
-      session.flash('notification', {
-        type: 'warning',
-        message,
-      })
-      return response.redirect().withQs(false).toPath('/orders')
+      throw error
     }
-
-    logger.info(
-      {
-        event: 'order.paid',
-        orderId: Number(result.order.id),
-        orderCode: result.order.orderCode,
-        provider: confirmation.provider,
-        reference: confirmation.reference,
-      },
-      'Order payment confirmed via sandbox gateway'
-    )
-
-    if (wantsJson(request)) {
-      return response.send({
-        id: Number(result.order.id),
-        order_code: result.order.orderCode,
-        status: result.order.status,
-        paid_at: result.order.paidAt?.toISO() ?? null,
-        payment_reference: confirmation.reference,
-      })
-    }
-
-    session.flash('notification', {
-      type: 'success',
-      message: `Pembayaran untuk pesanan ${result.order.orderCode} berhasil dikonfirmasi.`,
-    })
-    return response.redirect().withQs(false).toPath('/orders')
   }
 
   async confirm({ bouncer, params, request, response, session }: HttpContext) {

@@ -1,6 +1,9 @@
+import type PaymentGatewayContract from '#contracts/payment_gateway'
+import type { PaymentConfirmationResult } from '#contracts/payment_gateway'
 import InvalidOrderTransitionException from '#exceptions/invalid_order_transition_exception'
 import Order from '#models/order'
 import OrderExpiryService from '#services/order_expiry_service'
+import SandboxPaymentGateway from '#services/sandbox_payment_gateway'
 import logger from '@adonisjs/core/services/logger'
 import db from '@adonisjs/lucid/services/db'
 import { DateTime } from 'luxon'
@@ -9,11 +12,114 @@ const MIN_TRACKING_NUMBER_LENGTH = 5
 const MAX_TRACKING_NUMBER_LENGTH = 64
 const MAX_CANCEL_REASON_LENGTH = 120
 const DEFAULT_SELLER_CANCEL_REASON = 'cancelled_by_seller'
+const ORDER_EXPIRED_MESSAGE = 'Pesanan telah melewati batas waktu pembayaran 24 jam'
+const INVALID_PAYMENT_STATUS_MESSAGE = 'Pesanan ini tidak berada pada status menunggu pembayaran.'
+
+export interface PayOrderResult {
+  order: Order
+  confirmation: PaymentConfirmationResult
+}
 
 /**
  * OrderLifecycleService enforces strict order state transitions with row-level locking and ACID stock rollback.
  */
 export default class OrderLifecycleService {
+  static async payOrder(
+    order: Order,
+    gateway: PaymentGatewayContract = new SandboxPaymentGateway()
+  ): Promise<PayOrderResult> {
+    const now = DateTime.now()
+
+    if (order.status === 'pending_payment' && order.paymentExpiresAt <= now) {
+      await OrderExpiryService.cancelSingleExpiredOrder(order.id, now)
+      throw new InvalidOrderTransitionException(ORDER_EXPIRED_MESSAGE, {
+        status: 409,
+        code: 'E_ORDER_EXPIRED',
+        fromStatus: order.status,
+        targetStatus: 'processing',
+      })
+    }
+
+    if (order.status !== 'pending_payment') {
+      throw new InvalidOrderTransitionException(INVALID_PAYMENT_STATUS_MESSAGE, {
+        status: 409,
+        code: 'E_INVALID_ORDER_STATUS',
+        fromStatus: order.status,
+        targetStatus: 'processing',
+      })
+    }
+
+    const confirmation = await gateway.confirmPayment(order)
+
+    const result = await db.transaction(async (trx) => {
+      const locked = await Order.query({ client: trx })
+        .where('id', String(order.id))
+        .forUpdate()
+        .firstOrFail()
+
+      const txNow = DateTime.now()
+      if (locked.status !== 'pending_payment') {
+        return { outcome: 'invalid_status' as const, order: locked }
+      }
+
+      if (locked.paymentExpiresAt <= txNow) {
+        locked.status = 'cancelled'
+        locked.cancelReason = 'payment_expired'
+        await locked.useTransaction(trx).save()
+        await OrderExpiryService.restoreStockForOrders(trx, [String(locked.id)])
+        return { outcome: 'expired' as const, order: locked }
+      }
+
+      if (!confirmation.paid) {
+        return { outcome: 'payment_failed' as const, order: locked }
+      }
+
+      locked.status = 'processing'
+      locked.paidAt = txNow
+      await locked.useTransaction(trx).save()
+      return { outcome: 'paid' as const, order: locked }
+    })
+
+    if (result.outcome === 'expired') {
+      logger.info(
+        {
+          event: 'order.auto_cancelled',
+          count: 1,
+          orderId: Number(result.order.id),
+          trigger: 'lazy_check',
+        },
+        'Expired order cancelled during payment transaction'
+      )
+
+      throw new InvalidOrderTransitionException(ORDER_EXPIRED_MESSAGE, {
+        status: 409,
+        code: 'E_ORDER_EXPIRED',
+        fromStatus: 'pending_payment',
+        targetStatus: 'processing',
+      })
+    }
+
+    if (result.outcome === 'invalid_status') {
+      throw new InvalidOrderTransitionException(INVALID_PAYMENT_STATUS_MESSAGE, {
+        status: 409,
+        code: 'E_INVALID_ORDER_STATUS',
+        fromStatus: result.order.status,
+        targetStatus: 'processing',
+      })
+    }
+
+    if (result.outcome === 'payment_failed') {
+      throw new InvalidOrderTransitionException('Pembayaran sandbox gagal dikonfirmasi.', {
+        status: 409,
+        code: 'E_PAYMENT_FAILED',
+        fromStatus: result.order.status,
+        targetStatus: 'processing',
+      })
+    }
+
+    return { order: result.order, confirmation }
+  }
+
   static async shipOrder(order: Order, trackingNumber: string): Promise<Order> {
     const trimmedTracking = trackingNumber.trim()
     if (trimmedTracking.length < MIN_TRACKING_NUMBER_LENGTH) {
