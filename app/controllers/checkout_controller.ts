@@ -1,13 +1,11 @@
 import CartEmptyException from '#exceptions/cart_empty_exception'
 import InsufficientStockException from '#exceptions/insufficient_stock_exception'
 import ProductUnavailableException from '#exceptions/product_unavailable_exception'
-import Order from '#models/order'
 import CartService from '#services/cart_service'
 import CheckoutService from '#services/checkout_service'
 import env from '#start/env'
 import { checkoutValidator } from '#validators/checkout_validator'
 import type { HttpContext } from '@adonisjs/core/http'
-import db from '@adonisjs/lucid/services/db'
 import { randomUUID } from 'node:crypto'
 
 function wantsJson(request: HttpContext['request']): boolean {
@@ -146,30 +144,5 @@ export default class CheckoutController {
 
       throw error
     }
-  }
-
-  async ordersPlaceholder({ auth, view }: HttpContext) {
-    const user = auth.getUserOrFail()
-    const [orders, cartCountRow] = await Promise.all([
-      Order.query()
-        .where('buyer_id', String(user.id))
-        .preload('store')
-        .preload('items')
-        .orderBy('created_at', 'desc')
-        .orderBy('id', 'desc'),
-      db
-        .from('cart_items')
-        .join('carts', 'carts.id', 'cart_items.cart_id')
-        .where('carts.buyer_id', String(user.id))
-        .sum('cart_items.quantity as total')
-        .first(),
-    ])
-
-    const cartCount = Number((cartCountRow as { total?: number | string | null })?.total ?? 0) || 0
-
-    return view.render('pages/orders/placeholder', {
-      orders,
-      cartCount,
-    })
   }
 }
