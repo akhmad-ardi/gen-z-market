@@ -19,6 +19,9 @@ export type ScannedRoutes = {
     'cart.items.store': { paramsTuple?: []; params?: {} }
     'cart.items.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'cart.items.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'checkout.index': { paramsTuple?: []; params?: {} }
+    'checkout.store': { paramsTuple?: []; params?: {} }
+    'orders.index': { paramsTuple?: []; params?: {} }
     'seller.dashboard': { paramsTuple?: []; params?: {} }
     'seller.store.edit': { paramsTuple?: []; params?: {} }
     'seller.store.update': { paramsTuple?: []; params?: {} }
@@ -39,6 +42,8 @@ export type ScannedRoutes = {
     'auth.register.buyer.show': { paramsTuple?: []; params?: {} }
     'auth.register.seller.show': { paramsTuple?: []; params?: {} }
     'cart.index': { paramsTuple?: []; params?: {} }
+    'checkout.index': { paramsTuple?: []; params?: {} }
+    'orders.index': { paramsTuple?: []; params?: {} }
     'seller.dashboard': { paramsTuple?: []; params?: {} }
     'seller.store.edit': { paramsTuple?: []; params?: {} }
     'seller.products.index': { paramsTuple?: []; params?: {} }
@@ -54,6 +59,8 @@ export type ScannedRoutes = {
     'auth.register.buyer.show': { paramsTuple?: []; params?: {} }
     'auth.register.seller.show': { paramsTuple?: []; params?: {} }
     'cart.index': { paramsTuple?: []; params?: {} }
+    'checkout.index': { paramsTuple?: []; params?: {} }
+    'orders.index': { paramsTuple?: []; params?: {} }
     'seller.dashboard': { paramsTuple?: []; params?: {} }
     'seller.store.edit': { paramsTuple?: []; params?: {} }
     'seller.products.index': { paramsTuple?: []; params?: {} }
@@ -66,6 +73,7 @@ export type ScannedRoutes = {
     'auth.register.seller': { paramsTuple?: []; params?: {} }
     'auth.logout': { paramsTuple?: []; params?: {} }
     'cart.items.store': { paramsTuple?: []; params?: {} }
+    'checkout.store': { paramsTuple?: []; params?: {} }
     'seller.products.store': { paramsTuple?: []; params?: {} }
   }
   PATCH: {
