@@ -8,12 +8,13 @@
 */
 
 import { middleware } from '#start/kernel'
-import { authThrottle } from '#start/limiter'
+import { authThrottle, checkoutThrottle } from '#start/limiter'
 import router from '@adonisjs/core/services/router'
 
 const AuthController = () => import('#controllers/auth_controller')
 const CartController = () => import('#controllers/cart_controller')
 const CatalogController = () => import('#controllers/catalog_controller')
+const CheckoutController = () => import('#controllers/checkout_controller')
 const StoresController = () => import('#controllers/stores_controller')
 const SellerDashboardController = () => import('#controllers/seller/dashboard_controller')
 const SellerProductsController = () => import('#controllers/seller/products_controller')
@@ -56,6 +57,15 @@ router
         router.post('/cart/items', [CartController, 'store']).as('cart.items.store')
         router.patch('/cart/items/:id', [CartController, 'update']).as('cart.items.update')
         router.delete('/cart/items/:id', [CartController, 'destroy']).as('cart.items.destroy')
+
+        router.get('/checkout', [CheckoutController, 'index']).as('checkout.index')
+        router
+          .post('/checkout', [CheckoutController, 'store'])
+          .use(checkoutThrottle)
+          .as('checkout.store')
+
+        // Lightweight placeholder until T5.1 builds full buyer order history.
+        router.get('/orders', [CheckoutController, 'ordersPlaceholder']).as('orders.index')
       })
       .use(middleware.role({ role: 'buyer' }))
 

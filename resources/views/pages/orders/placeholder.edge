@@ -1,0 +1,62 @@
+@layouts.buyer({
+  title: 'Pesanan Saya',
+  activeNav: 'orders',
+  cartCount,
+})
+  <div class="space-y-5 pb-16 md:pb-0">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <div>
+        <h1 class="text-2xl font-bold leading-[1.3] tracking-tight text-text-primary sm:text-[26px]">
+          Pesanan Saya
+        </h1>
+        <p class="mt-1 text-sm text-text-secondary">
+          Daftar ringkas pesanan Anda. Fitur detail, pembayaran sandbox, dan konfirmasi terima tersedia pada Sprint 5.
+        </p>
+      </div>
+
+      <a
+        href="/"
+        class="text-sm font-semibold text-brand-primary hover:underline rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+      >
+        Kembali ke Katalog
+      </a>
+    </div>
+
+    @if(orders.length === 0)
+      <div class="rounded-lg border border-border-default bg-surface-card px-6 py-12 text-center">
+        <p class="text-sm font-semibold text-text-primary">Belum ada pesanan.</p>
+        <p class="mt-1 text-xs text-text-secondary">
+          Produk yang Anda checkout akan muncul di sini.
+        </p>
+      </div>
+    @else
+      <div class="space-y-3">
+        @each(order in orders)
+          <article class="rounded-lg border border-border-default bg-surface-card p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border-default pb-3">
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-text-primary tabular-nums">
+                  {{ order.orderCode }}
+                </p>
+                <p class="text-xs text-text-secondary">
+                  {{ order.store.name }} · {{ order.store.city }}
+                </p>
+              </div>
+              @component('components/ui/status_badge', { status: order.status })
+              @end
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary">
+              <p class="min-w-0 break-words">
+                {{ order.items.map((item) => `${item.quantity}× ${item.productNameSnapshot}`).join(' · ') }}
+              </p>
+              <p class="shrink-0 text-sm font-bold text-brand-primary tabular-nums">
+                {{ formatRupiah(Number(order.totalAmount)) }}
+              </p>
+            </div>
+          </article>
+        @end
+      </div>
+    @end
+  </div>
+@end
