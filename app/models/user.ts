@@ -1,11 +1,12 @@
 import { UserSchema } from '#database/schema'
 import Cart from '#models/cart'
+import Order from '#models/order'
 import Store from '#models/store'
 import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
 import { compose } from '@adonisjs/core/helpers'
 import hash from '@adonisjs/core/services/hash'
-import { hasOne } from '@adonisjs/lucid/orm'
-import type { HasOne } from '@adonisjs/lucid/types/relations'
+import { hasMany, hasOne } from '@adonisjs/lucid/orm'
+import type { HasMany, HasOne } from '@adonisjs/lucid/types/relations'
 
 const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
   uids: ['email'],
@@ -23,6 +24,9 @@ export default class User extends compose(UserSchema, AuthFinder) {
 
   @hasOne(() => Cart, { foreignKey: 'buyerId' })
   declare cart: HasOne<typeof Cart>
+
+  @hasMany(() => Order, { foreignKey: 'buyerId' })
+  declare orders: HasMany<typeof Order>
 
   /**
    * Get the user's initials from their name or email.

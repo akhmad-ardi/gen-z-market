@@ -18,5 +18,13 @@ export default {
         },
       },
     },
+    orders: {
+      columns: {
+        status: {
+          tsType: `'pending_payment' | 'processing' | 'shipped' | 'completed' | 'cancelled'`,
+          decorators: [{ name: '@column' }],
+        },
+      },
+    },
   },
 } satisfies SchemaRules

@@ -48,6 +48,72 @@ export class CategorySchema extends BaseModel {
   declare slug: string
 }
 
+export class OrderItemSchema extends BaseModel {
+  static $columns = ['id', 'orderId', 'productId', 'productNameSnapshot', 'quantity', 'subtotal', 'unitPriceSnapshot'] as const
+  $columns = OrderItemSchema.$columns
+  @column({ isPrimary: true })
+  declare id: bigint | number
+  @column()
+  declare orderId: bigint | number
+  @column()
+  declare productId: bigint | number
+  @column()
+  declare productNameSnapshot: string
+  @column()
+  declare quantity: number
+  @column()
+  declare subtotal: bigint | number
+  @column()
+  declare unitPriceSnapshot: bigint | number
+}
+
+export class OrderSchema extends BaseModel {
+  static $columns = ['buyerId', 'cancelReason', 'checkoutGroupId', 'completedAt', 'createdAt', 'id', 'idempotencyKey', 'orderCode', 'paidAt', 'paymentExpiresAt', 'recipientName', 'recipientPhone', 'shippedAt', 'shippingAddress', 'shippingCity', 'shippingPostalCode', 'status', 'storeId', 'totalAmount', 'trackingNumber', 'updatedAt'] as const
+  $columns = OrderSchema.$columns
+  @column()
+  declare buyerId: bigint | number
+  @column()
+  declare cancelReason: string | null
+  @column()
+  declare checkoutGroupId: string
+  @column.dateTime()
+  declare completedAt: DateTime | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: bigint | number
+  @column()
+  declare idempotencyKey: string
+  @column()
+  declare orderCode: string
+  @column.dateTime()
+  declare paidAt: DateTime | null
+  @column.dateTime()
+  declare paymentExpiresAt: DateTime
+  @column()
+  declare recipientName: string
+  @column()
+  declare recipientPhone: string
+  @column.dateTime()
+  declare shippedAt: DateTime | null
+  @column()
+  declare shippingAddress: string
+  @column()
+  declare shippingCity: string
+  @column()
+  declare shippingPostalCode: string
+  @column()
+  declare status: 'pending_payment' | 'processing' | 'shipped' | 'completed' | 'cancelled'
+  @column()
+  declare storeId: bigint | number
+  @column()
+  declare totalAmount: bigint | number
+  @column()
+  declare trackingNumber: string | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
 export class ProductSchema extends BaseModel {
   static $columns = ['categoryId', 'createdAt', 'deletedAt', 'description', 'id', 'imagePath', 'name', 'price', 'slug', 'status', 'stock', 'storeId', 'updatedAt'] as const
   $columns = ProductSchema.$columns
