@@ -77,43 +77,26 @@
     </form>
 
     @if(products.length === 0)
-      <div class="rounded-lg border border-border-default bg-surface-card px-6 py-12 text-center">
-        <div class="mx-auto flex size-10 items-center justify-center rounded-md bg-surface-subtle text-text-muted">
-          @svg('lucide:package-open', { width: 20, height: 20, 'stroke-width': 1.75, 'aria-hidden': 'true' })
-        </div>
-        @if(filters.q || filters.status)
-          <p class="mt-3 text-sm font-semibold text-text-primary">
-            Produk tidak ditemukan
-          </p>
-          <p class="mt-1 text-xs text-text-secondary">
-            Tidak ada produk yang cocok dengan filter pencarian Anda.
-          </p>
-          <div class="mt-4">
-            <a
-              href="/seller/products"
-              class="inline-flex items-center rounded-md border border-border-strong bg-surface-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-subtle"
-            >
-              Reset Filter
-            </a>
-          </div>
-        @else
-          <p class="mt-3 text-sm font-semibold text-text-primary">
-            Belum ada produk di toko Anda
-          </p>
-          <p class="mt-1 text-xs text-text-secondary">
-            Mulai tambahkan produk pertama agar tampil di katalog pembeli.
-          </p>
-          <div class="mt-4">
-            <a
-              href="/seller/products/create"
-              class="inline-flex items-center gap-1.5 rounded-md bg-brand-primary px-3.5 py-2 text-xs font-semibold text-text-inverse hover:bg-brand-hover"
-            >
-              @svg('lucide:plus', { width: 15, height: 15, 'stroke-width': 2, 'aria-hidden': 'true' })
-              <span>Tambah Produk Pertama</span>
-            </a>
-          </div>
-        @end
-      </div>
+      @if(filters.q || filters.status)
+        @!component('components/empty_state', {
+          icon: 'lucide:package-open',
+          title: 'Produk tidak ditemukan',
+          description: 'Tidak ada produk yang cocok dengan filter pencarian Anda.',
+          actionLabel: 'Reset Filter',
+          actionHref: '/seller/products',
+          actionVariant: 'secondary',
+        })
+      @else
+        @!component('components/empty_state', {
+          icon: 'lucide:package-open',
+          title: 'Belum ada produk di toko Anda',
+          description: 'Mulai tambahkan produk pertama agar tampil di katalog pembeli.',
+          actionLabel: 'Tambah Produk Pertama',
+          actionHref: '/seller/products/create',
+          actionVariant: 'primary',
+          actionIcon: 'lucide:plus',
+        })
+      @end
     @else
       <div class="w-full overflow-x-auto rounded-lg border border-border-default bg-surface-card">
         <table class="w-full min-w-[1030px] table-fixed border-collapse text-left">

@@ -35,22 +35,18 @@
     </nav>
 
     @if(orders.length === 0)
-      <div class="rounded-lg border border-border-default bg-surface-card px-6 py-12 text-center">
-        <p class="text-sm font-semibold text-text-primary">
-          @if(activeStatus === 'processing')
-            Belum ada pesanan perlu diproses.
-          @elseif(activeStatus === 'shipped')
-            Belum ada pesanan yang sedang dikirim.
-          @elseif(activeStatus === 'completed')
-            Belum ada pesanan selesai.
-          @else
-            Belum ada pesanan dibatalkan.
-          @end
-        </p>
-        <p class="mt-1 text-xs text-text-secondary">
-          Pesanan milik toko Anda sesuai tab status akan tampil di halaman ini.
-        </p>
-      </div>
+      @let(emptyTitle = activeStatus === 'processing'
+        ? 'Belum ada pesanan perlu diproses.'
+        : activeStatus === 'shipped'
+          ? 'Belum ada pesanan yang sedang dikirim.'
+          : activeStatus === 'completed'
+            ? 'Belum ada pesanan selesai.'
+            : 'Belum ada pesanan dibatalkan.')
+      @!component('components/empty_state', {
+        icon: 'lucide:inbox',
+        title: emptyTitle,
+        description: 'Pesanan milik toko Anda sesuai tab status akan tampil di halaman ini.',
+      })
     @else
       <div class="flex flex-col gap-6 xl:flex-row xl:items-start">
         {{-- Left column: orders list --}}

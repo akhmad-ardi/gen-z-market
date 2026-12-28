@@ -282,4 +282,47 @@ test.group('Public catalog (T3.1)', (group) => {
     assert.equal(weirdParams.status, 200)
     assert.include(weirdParams.html, 'Teh Hijau Pucuk')
   })
+
+  test('renders Figma 12:112 empty search title, catalog skeleton, and truncates long product/store names', async ({
+    assert,
+  }) => {
+    const { kopi } = await seedFixture()
+    const longOwner = await User.create({
+      name: 'Pemilik Tenun',
+      email: 'tenun-long@example.com',
+      password: 'password123',
+      role: 'seller',
+    })
+    const longStore = await longOwner.related('store').create({
+      name: 'Sentra Kerajinan Tenun Ikat Sikka Mandiri Flores Nusa Tenggara Timur',
+      slug: 'sentra-kerajinan-tenun-ikat-sikka-mandiri',
+      city: 'Maumere',
+    })
+    const longProductName =
+      'Kain Tenun Ikat Tradisional Sikka Maumere Pewarna Alam Indigo Motif Daun Pohon Hayat Ukuran Besar 200x110cm Edisi Kolektor'
+
+    await Product.create({
+      storeId: longStore.id,
+      categoryId: kopi.id,
+      name: longProductName,
+      slug: 'kain-tenun-ikat-sikka-panjang',
+      description: 'Tenun ikat panjang untuk stress test UI.',
+      price: 1420000,
+      stock: 4,
+      status: 'active',
+    })
+
+    const emptySearch = await getCatalogHtml('/?q=sepatu%20lari')
+    assert.equal(emptySearch.status, 200)
+    assert.include(emptySearch.html, 'Produk tidak ditemukan untuk &quot;sepatu lari&quot;')
+    assert.include(emptySearch.html, 'Reset Filter')
+    assert.include(emptySearch.html, 'animate-pulse')
+
+    const stress = await getCatalogHtml('/')
+    assert.equal(stress.status, 200)
+    assert.include(stress.html, longProductName)
+    assert.include(stress.html, 'line-clamp-2')
+    assert.include(stress.html, 'truncate')
+    assert.include(stress.html, 'animate-pulse')
+  })
 })
