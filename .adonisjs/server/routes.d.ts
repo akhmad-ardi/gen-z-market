@@ -15,6 +15,8 @@ export type ScannedRoutes = {
     'auth.logout': { paramsTuple?: []; params?: {} }
     'cart.index': { paramsTuple?: []; params?: {} }
     'seller.dashboard': { paramsTuple?: []; params?: {} }
+    'seller.store.edit': { paramsTuple?: []; params?: {} }
+    'seller.store.update': { paramsTuple?: []; params?: {} }
     'seller.products.index': { paramsTuple?: []; params?: {} }
     'seller.products.create': { paramsTuple?: []; params?: {} }
     'seller.products.store': { paramsTuple?: []; params?: {} }
@@ -31,6 +33,7 @@ export type ScannedRoutes = {
     'auth.register.seller.show': { paramsTuple?: []; params?: {} }
     'cart.index': { paramsTuple?: []; params?: {} }
     'seller.dashboard': { paramsTuple?: []; params?: {} }
+    'seller.store.edit': { paramsTuple?: []; params?: {} }
     'seller.products.index': { paramsTuple?: []; params?: {} }
     'seller.products.create': { paramsTuple?: []; params?: {} }
     'seller.products.edit': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -43,6 +46,7 @@ export type ScannedRoutes = {
     'auth.register.seller.show': { paramsTuple?: []; params?: {} }
     'cart.index': { paramsTuple?: []; params?: {} }
     'seller.dashboard': { paramsTuple?: []; params?: {} }
+    'seller.store.edit': { paramsTuple?: []; params?: {} }
     'seller.products.index': { paramsTuple?: []; params?: {} }
     'seller.products.create': { paramsTuple?: []; params?: {} }
     'seller.products.edit': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -55,6 +59,7 @@ export type ScannedRoutes = {
     'seller.products.store': { paramsTuple?: []; params?: {} }
   }
   PATCH: {
+    'seller.store.update': { paramsTuple?: []; params?: {} }
     'seller.products.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'seller.products.toggle': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }

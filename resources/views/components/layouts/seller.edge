@@ -4,6 +4,7 @@
 @let(authUser = typeof auth !== 'undefined' && auth.isAuthenticated ? auth.user : null)
 @let(resolvedStoreName = $props.get('storeName') ?? authUser?.store?.name ?? 'Toko Saya')
 @let(resolvedStoreCity = $props.get('storeCity') ?? authUser?.store?.city ?? 'Panel Penjual')
+@let(resolvedStoreLogoUrl = $props.get('storeLogoUrl') ?? null)
 @let(pendingOrdersCount = Number($props.get('pendingOrdersCount') ?? 0) || 0)
 
 @let(activeNav = $props.get('activeNav') ?? (
@@ -100,9 +101,18 @@
       </div>
 
       <div class="px-4 pt-4">
-        <div class="rounded-md bg-surface-seller-active p-3">
-          <p class="truncate text-sm font-semibold text-text-inverse">{{ resolvedStoreName }}</p>
-          <p class="mt-0.5 truncate text-xs text-text-inverse-muted">{{ resolvedStoreCity }}</p>
+        <div class="flex items-center gap-3 rounded-md bg-surface-seller-active p-3">
+          @if(resolvedStoreLogoUrl)
+            <img
+              src="{{ resolvedStoreLogoUrl }}"
+              alt="Logo {{ resolvedStoreName }}"
+              class="size-9 shrink-0 rounded-md border border-text-inverse/15 object-cover"
+            />
+          @end
+          <div class="min-w-0">
+            <p class="truncate text-sm font-semibold text-text-inverse">{{ resolvedStoreName }}</p>
+            <p class="mt-0.5 truncate text-xs text-text-inverse-muted">{{ resolvedStoreCity }}</p>
+          </div>
         </div>
       </div>
 
@@ -158,7 +168,7 @@
         </div>
       @end
 
-      <main id="main-content" class="flex-1 p-4 sm:p-6 lg:p-8">
+      <main id="main-content" class="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
         {{{ await $slots.main() }}}
       </main>
     </div>

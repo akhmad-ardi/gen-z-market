@@ -12,7 +12,9 @@ import { authThrottle } from '#start/limiter'
 import router from '@adonisjs/core/services/router'
 
 const AuthController = () => import('#controllers/auth_controller')
+const SellerDashboardController = () => import('#controllers/seller/dashboard_controller')
 const SellerProductsController = () => import('#controllers/seller/products_controller')
+const SellerStoreController = () => import('#controllers/seller/store_controller')
 
 router.on('/').render('pages/home').as('home')
 
@@ -49,16 +51,12 @@ router
       .use(middleware.role({ role: 'buyer' }))
       .as('cart.index')
 
-    // shortcut: placeholder route until T2.5 replaces with full dashboard
     router
       .group(() => {
-        router
-          .get('/dashboard', async ({ auth, view }) => {
-            const user = auth.getUserOrFail()
-            await user.load('store')
-            return view.render('pages/seller/dashboard', { store: user.store })
-          })
-          .as('seller.dashboard')
+        router.get('/dashboard', [SellerDashboardController, 'index']).as('seller.dashboard')
+
+        router.get('/store', [SellerStoreController, 'edit']).as('seller.store.edit')
+        router.patch('/store', [SellerStoreController, 'update']).as('seller.store.update')
 
         router.get('/products', [SellerProductsController, 'index']).as('seller.products.index')
         router
