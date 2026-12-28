@@ -5,12 +5,15 @@
 
 export const controllers = {
   Auth: () => import('#controllers/auth_controller'),
+  buyer: {
+    Orders: () => import('#controllers/buyer/orders_controller'),
+  },
   Cart: () => import('#controllers/cart_controller'),
   Catalog: () => import('#controllers/catalog_controller'),
   Checkout: () => import('#controllers/checkout_controller'),
-  Orders: () => import('#controllers/orders_controller'),
   seller: {
     Dashboard: () => import('#controllers/seller/dashboard_controller'),
+    Orders: () => import('#controllers/seller/orders_controller'),
     Products: () => import('#controllers/seller/products_controller'),
     Store: () => import('#controllers/seller/store_controller'),
   },

@@ -15,9 +15,10 @@ const AuthController = () => import('#controllers/auth_controller')
 const CartController = () => import('#controllers/cart_controller')
 const CatalogController = () => import('#controllers/catalog_controller')
 const CheckoutController = () => import('#controllers/checkout_controller')
-const OrdersController = () => import('#controllers/orders_controller')
+const BuyerOrdersController = () => import('#controllers/buyer/orders_controller')
 const StoresController = () => import('#controllers/stores_controller')
 const SellerDashboardController = () => import('#controllers/seller/dashboard_controller')
+const SellerOrdersController = () => import('#controllers/seller/orders_controller')
 const SellerProductsController = () => import('#controllers/seller/products_controller')
 const SellerStoreController = () => import('#controllers/seller/store_controller')
 
@@ -65,9 +66,9 @@ router
           .use(checkoutThrottle)
           .as('checkout.store')
 
-        // Lightweight placeholder until T5.1 builds full buyer order history.
-        router.get('/orders', [CheckoutController, 'ordersPlaceholder']).as('orders.index')
-        router.post('/orders/:id/pay', [OrdersController, 'pay']).as('orders.pay')
+        router.get('/orders', [BuyerOrdersController, 'index']).as('orders.index')
+        router.post('/orders/:id/pay', [BuyerOrdersController, 'pay']).as('orders.pay')
+        router.post('/orders/:id/confirm', [BuyerOrdersController, 'confirm']).as('orders.confirm')
       })
       .use(middleware.role({ role: 'buyer' }))
 
@@ -95,6 +96,12 @@ router
         router
           .delete('/products/:id', [SellerProductsController, 'destroy'])
           .as('seller.products.destroy')
+
+        router.get('/orders', [SellerOrdersController, 'index']).as('seller.orders.index')
+        router.post('/orders/:id/ship', [SellerOrdersController, 'ship']).as('seller.orders.ship')
+        router
+          .post('/orders/:id/cancel', [SellerOrdersController, 'cancel'])
+          .as('seller.orders.cancel')
       })
       .prefix('/seller')
       .use(middleware.role({ role: 'seller' }))

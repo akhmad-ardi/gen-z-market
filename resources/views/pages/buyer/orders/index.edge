@@ -1,0 +1,322 @@
+@let(tabs = [
+  { key: null, label: 'Semua', count: statusCounts.all },
+  { key: 'pending_payment', label: 'Menunggu Pembayaran', count: statusCounts.pending_payment },
+  { key: 'processing', label: 'Diproses', count: statusCounts.processing },
+  { key: 'shipped', label: 'Dikirim', count: statusCounts.shipped },
+  { key: 'completed', label: 'Selesai', count: statusCounts.completed },
+  { key: 'cancelled', label: 'Dibatalkan', count: statusCounts.cancelled },
+])
+
+@layouts.buyer({
+  title: 'Pesanan Saya',
+  activeNav: 'orders',
+  cartCount,
+})
+  <div class="space-y-5 pb-20 md:pb-4">
+    <h1 class="text-2xl font-bold leading-[1.3] tracking-tight text-text-primary sm:text-[26px]">
+      Pesanan Saya
+    </h1>
+
+    {{-- Status filter tabs --}}
+    <nav aria-label="Filter status pesanan" class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+      @each(tab in tabs)
+        @let(isActive = activeStatus === tab.key)
+        <a
+          href="{{ tab.key ? `/orders?status=${tab.key}` : '/orders' }}"
+          @if(isActive)
+            aria-current="page"
+          @end
+          class="inline-flex shrink-0 items-center justify-center rounded-md px-3 py-1.5 text-xs font-semibold whitespace-nowrap tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary {{ isActive ? 'bg-brand-primary text-text-inverse' : 'border border-border-strong bg-surface-card text-text-primary hover:bg-surface-subtle' }}"
+        >
+          {{ tab.label }} ({{ tab.count }})
+        </a>
+      @end
+    </nav>
+
+    @if(orders.length === 0)
+      <div class="rounded-lg border border-border-default bg-surface-card px-6 py-12 text-center">
+        @if(activeStatus)
+          <p class="text-sm font-semibold text-text-primary">
+            Belum ada pesanan dengan status ini.
+          </p>
+          <p class="mt-1 text-xs text-text-secondary">
+            Pilih tab status lain atau lihat seluruh riwayat pesanan Anda.
+          </p>
+          <div class="mt-4">
+            <a
+              href="/orders"
+              class="inline-flex items-center justify-center rounded-md border border-border-strong bg-surface-card px-4 py-2 text-xs font-semibold text-text-primary transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+            >
+              Lihat Semua Pesanan
+            </a>
+          </div>
+        @else
+          <p class="text-sm font-semibold text-text-primary">Belum ada pesanan.</p>
+          <p class="mt-1 text-xs text-text-secondary">
+            Produk yang Anda checkout akan muncul di sini.
+          </p>
+          <div class="mt-4">
+            <a
+              href="/"
+              class="inline-flex items-center justify-center rounded-md bg-brand-primary px-4 py-2 text-xs font-semibold text-text-inverse transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+            >
+              Jelajahi Katalog
+            </a>
+          </div>
+        @end
+      </div>
+    @else
+      <div class="space-y-3">
+        @each(order in orders)
+          <article
+            x-data="{
+              open: false,
+              copied: false,
+              async copyTracking(value) {
+                if (!value) return
+                try {
+                  if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(value)
+                  } else {
+                    const input = document.createElement('textarea')
+                    input.value = value
+                    input.setAttribute('readonly', '')
+                    input.style.position = 'fixed'
+                    input.style.opacity = '0'
+                    document.body.appendChild(input)
+                    input.select()
+                    document.execCommand('copy')
+                    document.body.removeChild(input)
+                  }
+                  this.copied = true
+                  setTimeout(() => { this.copied = false }, 2000)
+                } catch {}
+              },
+            }"
+            class="rounded-lg border border-border-default bg-surface-card p-4 sm:p-5 space-y-3"
+          >
+            {{-- Header row: order code + store + status badge --}}
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="min-w-0 break-words text-sm font-bold text-text-primary">
+                <span class="tabular-nums">{{ order.orderCode }}</span>
+                <span class="mx-1.5 text-text-muted font-normal">&middot;</span>
+                <span>{{ order.store.name }}</span>
+              </p>
+              @component('components/ui/status_badge', { status: order.status })
+              @end
+            </div>
+
+            {{-- Compact items summary --}}
+            <p class="text-[13px] leading-relaxed text-text-secondary break-words">
+              {{ order.items.map((item) => `${item.quantity}× ${item.productNameSnapshot}`).join(' · ') }}
+            </p>
+
+            {{-- Footer row: total + status context + actions --}}
+            <div class="flex flex-col gap-3 py-1 sm:flex-row sm:items-center sm:justify-between">
+              <div class="min-w-0 space-y-0.5">
+                <p class="text-[15px] font-bold text-text-primary tabular-nums">
+                  Total: {{ formatRupiah(Number(order.totalAmount)) }}
+                </p>
+
+                @if(order.status === 'pending_payment')
+                  <p class="text-xs font-medium text-text-muted">
+                    Batas bayar: {{ order.paymentExpiresAt.setZone('Asia/Jakarta').setLocale('id').toFormat('dd LLL yyyy, HH:mm') }} WIB &middot; Auto-cancel jika melewati batas waktu
+                  </p>
+                @elseif(order.status === 'processing')
+                  <p class="text-xs font-medium text-text-muted">
+                    Menunggu penjual mengemas &amp; memasukkan nomor resi
+                  </p>
+                @elseif(order.status === 'shipped')
+                  <p class="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs font-medium text-text-muted">
+                    <span>
+                      Nomor Resi:
+                      <strong class="font-semibold text-text-primary tabular-nums">{{ order.trackingNumber || '-' }}</strong>
+                    </span>
+                    @if(order.trackingNumber)
+                      <button
+                        type="button"
+                        data-copy-tracking="{{ order.trackingNumber }}"
+                        @click="copyTracking($el.dataset.copyTracking)"
+                        aria-live="polite"
+                        class="cursor-pointer font-semibold text-brand-primary hover:underline rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+                      >
+                        <span x-text="copied ? 'Tersalin!' : '(Salin Resi)'">(Salin Resi)</span>
+                      </button>
+                    @end
+                    @if(order.shippedAt)
+                      <span>&middot; Dikirim {{ order.shippedAt.setZone('Asia/Jakarta').setLocale('id').toFormat('dd LLL yyyy') }}</span>
+                    @end
+                  </p>
+                @elseif(order.status === 'completed')
+                  <p class="text-xs font-medium text-text-muted">
+                    Pesanan selesai diterima
+                    @if(order.completedAt)
+                      {{ order.completedAt.setZone('Asia/Jakarta').setLocale('id').toFormat('dd LLL yyyy, HH:mm') }} WIB
+                    @end
+                    @if(order.trackingNumber)
+                      &middot; Resi: <span class="tabular-nums">{{ order.trackingNumber }}</span>
+                    @end
+                  </p>
+                @elseif(order.status === 'cancelled')
+                  <p class="text-xs font-medium text-text-muted">
+                    @if(order.cancelReason === 'payment_expired')
+                      Dibatalkan otomatis oleh sistem &mdash; melewati batas waktu bayar 24 jam (stok dikembalikan)
+                    @elseif(order.cancelReason === 'cancelled_by_seller')
+                      Dibatalkan oleh penjual (stok dikembalikan)
+                    @elseif(order.cancelReason)
+                      Dibatalkan oleh penjual: {{ order.cancelReason }} (stok dikembalikan)
+                    @else
+                      Pesanan dibatalkan.
+                    @end
+                  </p>
+                @end
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 sm:shrink-0">
+                <button
+                  type="button"
+                  @click="open = !open"
+                  :aria-expanded="open"
+                  class="inline-flex cursor-pointer items-center justify-center rounded-md border border-border-strong bg-surface-card px-3 py-1.5 text-xs font-semibold text-text-primary transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+                >
+                  <span x-text="open ? 'Tutup Detail' : 'Lihat Detail'">Lihat Detail</span>
+                </button>
+
+                @if(order.status === 'pending_payment')
+                  <form method="POST" action="/orders/{{ order.id }}/pay">
+                    {{ csrfField() }}
+                    <button
+                      type="submit"
+                      class="inline-flex cursor-pointer items-center justify-center rounded-md bg-brand-primary px-3 py-1.5 text-xs font-semibold text-text-inverse transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+                    >
+                      Bayar Sekarang
+                    </button>
+                  </form>
+                @elseif(order.status === 'shipped')
+                  <form method="POST" action="/orders/{{ order.id }}/confirm">
+                    {{ csrfField() }}
+                    <button
+                      type="submit"
+                      class="inline-flex cursor-pointer items-center justify-center rounded-md bg-brand-primary px-3 py-1.5 text-xs font-semibold text-text-inverse transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+                    >
+                      Pesanan Diterima
+                    </button>
+                  </form>
+                @end
+              </div>
+            </div>
+
+            {{-- Expandable order detail panel --}}
+            <div
+              x-show="open"
+              x-cloak
+              class="space-y-3 border-t border-border-default pt-3 text-xs"
+            >
+              <div class="grid gap-3 sm:grid-cols-2">
+                <div class="space-y-1">
+                  <p class="font-semibold text-text-primary">Alamat Pengiriman</p>
+                  <p class="font-medium text-text-primary">{{ order.recipientName }} &middot; {{ order.recipientPhone }}</p>
+                  <p class="text-text-secondary break-words">
+                    {{ order.shippingAddress }}, {{ order.shippingCity }} {{ order.shippingPostalCode }}
+                  </p>
+                </div>
+
+                <div class="space-y-1">
+                  <p class="font-semibold text-text-primary">Linimasa Pesanan</p>
+                  <p class="text-text-secondary">
+                    Dipesan: {{ order.createdAt.setZone('Asia/Jakarta').setLocale('id').toFormat('dd LLL yyyy, HH:mm') }} WIB
+                  </p>
+                  @if(order.paidAt)
+                    <p class="text-text-secondary">
+                      Dibayar: {{ order.paidAt.setZone('Asia/Jakarta').setLocale('id').toFormat('dd LLL yyyy, HH:mm') }} WIB
+                    </p>
+                  @end
+                  @if(order.shippedAt)
+                    <p class="text-text-secondary">
+                      Dikirim: {{ order.shippedAt.setZone('Asia/Jakarta').setLocale('id').toFormat('dd LLL yyyy, HH:mm') }} WIB
+                    </p>
+                  @end
+                  @if(order.completedAt)
+                    <p class="text-text-secondary">
+                      Selesai: {{ order.completedAt.setZone('Asia/Jakarta').setLocale('id').toFormat('dd LLL yyyy, HH:mm') }} WIB
+                    </p>
+                  @end
+                </div>
+              </div>
+
+              <div class="overflow-x-auto rounded-md border border-border-default">
+                <table class="w-full min-w-[420px] border-collapse text-left">
+                  <thead class="bg-surface-subtle text-[11px] font-semibold text-text-secondary">
+                    <tr>
+                      <th class="px-3 py-2">Produk</th>
+                      <th class="px-3 py-2 text-right">Harga Satuan</th>
+                      <th class="px-3 py-2 text-right">Qty</th>
+                      <th class="px-3 py-2 text-right">Subtotal</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-border-default text-text-primary">
+                    @each(item in order.items)
+                      <tr>
+                        <td class="px-3 py-2 break-words">{{ item.productNameSnapshot }}</td>
+                        <td class="px-3 py-2 text-right tabular-nums whitespace-nowrap">
+                          {{ formatRupiah(Number(item.unitPriceSnapshot)) }}
+                        </td>
+                        <td class="px-3 py-2 text-right tabular-nums">{{ item.quantity }}</td>
+                        <td class="px-3 py-2 text-right font-semibold tabular-nums whitespace-nowrap">
+                          {{ formatRupiah(Number(item.subtotal)) }}
+                        </td>
+                      </tr>
+                    @end
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </article>
+        @end
+      </div>
+
+      @if(orders.hasPages)
+        <nav
+          aria-label="Navigasi halaman pesanan"
+          class="flex flex-col gap-3 border-t border-border-default pt-4 text-xs sm:flex-row sm:items-center sm:justify-between"
+        >
+          <p class="text-text-muted tabular-nums">
+            Halaman {{ orders.currentPage }} dari {{ orders.lastPage }} (Maks. 20 pesanan/halaman)
+          </p>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            @if(orders.getPreviousPageUrl())
+              <a
+                href="{{ orders.getPreviousPageUrl() }}"
+                class="rounded-md border border-border-strong bg-surface-card px-3 py-1.5 font-semibold text-text-primary transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+              >
+                &larr; Sebelumnya
+              </a>
+            @end
+
+            @each(link in orders.getUrlsForRange(Math.max(1, orders.currentPage - 2), Math.min(orders.lastPage, orders.currentPage + 2)))
+              <a
+                href="{{ link.url }}"
+                @if(link.isActive)
+                  aria-current="page"
+                @end
+                class="rounded-md px-3 py-1.5 font-semibold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary {{ link.isActive ? 'bg-brand-primary text-text-inverse' : 'border border-border-strong bg-surface-card text-text-primary hover:bg-surface-subtle' }}"
+              >
+                {{ link.page }}
+              </a>
+            @end
+
+            @if(orders.getNextPageUrl())
+              <a
+                href="{{ orders.getNextPageUrl() }}"
+                class="rounded-md border border-border-strong bg-surface-card px-3 py-1.5 font-semibold text-text-primary transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+              >
+                Berikutnya &rarr;
+              </a>
+            @end
+          </div>
+        </nav>
+      @end
+    @end
+  </div>
+@end
