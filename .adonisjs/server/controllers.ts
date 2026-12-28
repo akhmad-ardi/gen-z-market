@@ -13,6 +13,7 @@ export const controllers = {
   Checkout: () => import('#controllers/checkout_controller'),
   seller: {
     Dashboard: () => import('#controllers/seller/dashboard_controller'),
+    Orders: () => import('#controllers/seller/orders_controller'),
     Products: () => import('#controllers/seller/products_controller'),
     Store: () => import('#controllers/seller/store_controller'),
   },

@@ -18,6 +18,7 @@ const CheckoutController = () => import('#controllers/checkout_controller')
 const BuyerOrdersController = () => import('#controllers/buyer/orders_controller')
 const StoresController = () => import('#controllers/stores_controller')
 const SellerDashboardController = () => import('#controllers/seller/dashboard_controller')
+const SellerOrdersController = () => import('#controllers/seller/orders_controller')
 const SellerProductsController = () => import('#controllers/seller/products_controller')
 const SellerStoreController = () => import('#controllers/seller/store_controller')
 
@@ -95,6 +96,12 @@ router
         router
           .delete('/products/:id', [SellerProductsController, 'destroy'])
           .as('seller.products.destroy')
+
+        router.get('/orders', [SellerOrdersController, 'index']).as('seller.orders.index')
+        router.post('/orders/:id/ship', [SellerOrdersController, 'ship']).as('seller.orders.ship')
+        router
+          .post('/orders/:id/cancel', [SellerOrdersController, 'cancel'])
+          .as('seller.orders.cancel')
       })
       .prefix('/seller')
       .use(middleware.role({ role: 'seller' }))

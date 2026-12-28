@@ -153,18 +153,26 @@
     </section>
 
     <section aria-labelledby="pending-orders-heading" class="space-y-2.5">
-      <h2 id="pending-orders-heading" class="text-base font-bold text-text-primary">
-        Pesanan Perlu Segera Diproses
-      </h2>
+      <div class="flex items-center justify-between gap-3">
+        <h2 id="pending-orders-heading" class="text-base font-bold text-text-primary">
+          Pesanan Perlu Segera Diproses
+        </h2>
+        <a
+          href="/seller/orders"
+          class="text-xs font-semibold text-brand-primary hover:underline"
+        >
+          Lihat Semua →
+        </a>
+      </div>
 
       <div class="w-full overflow-x-auto rounded-lg border border-border-default bg-surface-card">
-        <table class="w-full min-w-[920px] table-fixed border-collapse text-left">
+        <table class="w-full min-w-[950px] table-fixed border-collapse text-left">
           <colgroup>
             <col class="w-[160px]" />
             <col class="w-[160px]" />
-            <col class="w-[260px]" />
+            <col class="w-[250px]" />
             <col class="w-[120px]" />
-            <col class="w-[110px]" />
+            <col class="w-[150px]" />
             <col class="w-[110px]" />
           </colgroup>
           <thead>
@@ -189,17 +197,49 @@
               </th>
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td colspan="6" class="px-4 py-8 text-center">
-                <p class="text-sm font-semibold text-text-primary">
-                  Belum ada pesanan perlu diproses
-                </p>
-                <p class="mt-1 text-xs text-text-secondary">
-                  Daftar pesanan yang sudah dibayar akan muncul di sini setelah modul checkout aktif.
-                </p>
-              </td>
-            </tr>
+          <tbody class="divide-y divide-border-default">
+            @if(!pendingOrders || pendingOrders.length === 0)
+              <tr>
+                <td colspan="6" class="px-4 py-8 text-center">
+                  <p class="text-sm font-semibold text-text-primary">
+                    Belum ada pesanan perlu diproses
+                  </p>
+                  <p class="mt-1 text-xs text-text-secondary">
+                    Pesanan yang sudah dibayar pembeli akan muncul di sini.
+                  </p>
+                </td>
+              </tr>
+            @else
+              @each(order in pendingOrders)
+                @let(summary = order.items.map((item) => `${item.quantity}× ${item.productNameSnapshot}`).join(' · '))
+                <tr class="transition-colors hover:bg-surface-canvas">
+                  <td class="truncate px-4 py-3 text-[13px] font-semibold text-text-primary tabular-nums" title="{{ order.orderCode }}">
+                    {{ order.orderCode }}
+                  </td>
+                  <td class="truncate px-3 py-3 text-[13px] text-text-primary" title="{{ order.recipientName }} · {{ order.shippingCity }}">
+                    {{ order.recipientName }} · {{ order.shippingCity }}
+                  </td>
+                  <td class="truncate px-3 py-3 text-[13px] text-text-secondary" title="{{ summary }}">
+                    {{ summary }}
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-3 text-[13px] font-semibold text-text-primary tabular-nums">
+                    {{ formatRupiah(Number(order.totalAmount)) }}
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-3">
+                    @component('components/ui/status_badge', { status: order.status })
+                    @end
+                  </td>
+                  <td class="whitespace-nowrap px-4 py-3 text-[13px]">
+                    <a
+                      href="/seller/orders?status=processing&selected={{ order.id }}"
+                      class="font-semibold text-brand-primary hover:underline"
+                    >
+                      Proses →
+                    </a>
+                  </td>
+                </tr>
+              @end
+            @end
           </tbody>
         </table>
       </div>
