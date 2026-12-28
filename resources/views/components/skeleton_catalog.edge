@@ -1,0 +1,24 @@
+@let(count = Number($props.get('count') ?? 8) || 8)
+@let(items = Array.from({ length: count }))
+
+<div
+  aria-hidden="true"
+  class="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3.5 lg:grid-cols-4 lg:gap-4"
+>
+  @each(_item in items)
+    <div class="flex h-full flex-col overflow-hidden rounded-lg border border-border-default bg-surface-card">
+      <div class="aspect-[4/3] w-full animate-pulse bg-surface-subtle rounded-md rounded-b-none"></div>
+      <div class="flex flex-1 flex-col gap-2 p-2.5 sm:p-3.5">
+        <div class="space-y-1.5 min-h-[2.5rem]">
+          <div class="h-3.5 w-11/12 animate-pulse rounded-md bg-surface-subtle"></div>
+          <div class="h-3.5 w-3/4 animate-pulse rounded-md bg-surface-subtle"></div>
+        </div>
+        <div class="h-3 w-1/2 animate-pulse rounded-md bg-surface-subtle"></div>
+        <div class="mt-auto flex items-center justify-between gap-2 pt-1">
+          <div class="h-4 w-20 animate-pulse rounded-md bg-surface-subtle"></div>
+          <div class="h-4 w-12 animate-pulse rounded-md bg-surface-subtle"></div>
+        </div>
+      </div>
+    </div>
+  @end
+</div>
