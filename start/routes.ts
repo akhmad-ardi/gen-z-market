@@ -15,6 +15,7 @@ const AuthController = () => import('#controllers/auth_controller')
 const CartController = () => import('#controllers/cart_controller')
 const CatalogController = () => import('#controllers/catalog_controller')
 const CheckoutController = () => import('#controllers/checkout_controller')
+const OrdersController = () => import('#controllers/orders_controller')
 const StoresController = () => import('#controllers/stores_controller')
 const SellerDashboardController = () => import('#controllers/seller/dashboard_controller')
 const SellerProductsController = () => import('#controllers/seller/products_controller')
@@ -66,6 +67,7 @@ router
 
         // Lightweight placeholder until T5.1 builds full buyer order history.
         router.get('/orders', [CheckoutController, 'ordersPlaceholder']).as('orders.index')
+        router.post('/orders/:id/pay', [OrdersController, 'pay']).as('orders.pay')
       })
       .use(middleware.role({ role: 'buyer' }))
 
