@@ -22,6 +22,7 @@ export type ScannedRoutes = {
     'checkout.index': { paramsTuple?: []; params?: {} }
     'checkout.store': { paramsTuple?: []; params?: {} }
     'orders.index': { paramsTuple?: []; params?: {} }
+    'orders.pay': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'seller.dashboard': { paramsTuple?: []; params?: {} }
     'seller.store.edit': { paramsTuple?: []; params?: {} }
     'seller.store.update': { paramsTuple?: []; params?: {} }
@@ -74,6 +75,7 @@ export type ScannedRoutes = {
     'auth.logout': { paramsTuple?: []; params?: {} }
     'cart.items.store': { paramsTuple?: []; params?: {} }
     'checkout.store': { paramsTuple?: []; params?: {} }
+    'orders.pay': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'seller.products.store': { paramsTuple?: []; params?: {} }
   }
   PATCH: {

@@ -54,6 +54,27 @@
                 {{ formatRupiah(Number(order.totalAmount)) }}
               </p>
             </div>
+
+            @if(order.status === 'pending_payment')
+              <div class="flex flex-wrap items-center justify-between gap-2 border-t border-border-default pt-3">
+                <p class="text-xs text-text-muted">
+                  Bayar sebelum {{ order.paymentExpiresAt.setLocale('id').toFormat('dd LLL yyyy, HH:mm') }}
+                </p>
+                <form method="POST" action="/orders/{{ order.id }}/pay">
+                  {{ csrfField() }}
+                  <button
+                    type="submit"
+                    class="inline-flex cursor-pointer items-center justify-center rounded-md bg-brand-primary px-3.5 py-1.5 text-xs font-semibold text-text-inverse transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+                  >
+                    Bayar Sekarang (Sandbox)
+                  </button>
+                </form>
+              </div>
+            @elseif(order.cancelReason === 'payment_expired')
+              <p class="border-t border-border-default pt-2.5 text-xs text-status-danger-text">
+                Dibatalkan otomatis karena melewati batas waktu pembayaran.
+              </p>
+            @end
           </article>
         @end
       </div>
