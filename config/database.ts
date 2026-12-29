@@ -6,7 +6,7 @@ const dbConfig = defineConfig({
   /**
    * Default connection used for all queries.
    */
-  connection: env.get("NODE_ENV") === "test" ? 'sqlite' : 'pg',
+  connection: env.get('DB_CONNECTION') ?? (env.get('NODE_ENV') === 'test' ? 'sqlite' : 'pg'),
 
   /**
    * Pretty-print SQL debug output in development logs.
