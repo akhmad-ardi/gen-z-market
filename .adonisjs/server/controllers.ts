@@ -11,6 +11,7 @@ export const controllers = {
   Cart: () => import('#controllers/cart_controller'),
   Catalog: () => import('#controllers/catalog_controller'),
   Checkout: () => import('#controllers/checkout_controller'),
+  Health: () => import('#controllers/health_controller'),
   seller: {
     Dashboard: () => import('#controllers/seller/dashboard_controller'),
     Orders: () => import('#controllers/seller/orders_controller'),
